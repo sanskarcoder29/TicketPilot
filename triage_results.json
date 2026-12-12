@@ -29,13 +29,22 @@
     "category": "billing",
     "tools_called": [
       "classify_ticket_category",
-      "lookup_order_status"
+      "lookup_order_status",
+      "escalate_to_human"
     ],
     "tool_calls_blocked": [],
-    "tool_rounds": 2,
+    "human_escalations": [
+      {
+        "ticket_id": "TKT-1003",
+        "reason": "Customer reported a duplicate charge on order C789. Available tools cannot inspect payment transactions, requiring human review.",
+        "status": "recorded_for_human_review",
+        "simulated": true
+      }
+    ],
+    "tool_rounds": 1,
     "safety_cap_reached": false,
     "category_fallback_used": false,
-    "draft_reply": "Dear Daniel,\n\nThank you for reaching out to us. We have located your order for the wireless mouse (Order ID: C789), which is currently processing with estimated delivery on December 12, 2026 (Tracking Number: TRK1003).\n\nRegarding your concern about multiple charges, please note that our support tools are designed to check order and shipping status, and they cannot inspect payment transactions or verify whether a duplicate charge occurred. \n\nBecause we are unable to review billing transactions directly, we recommend contacting our secure billing-support channel with your transaction reference, date, and amount so they can investigate this issue further. Please let us know if you need help with anything else regarding your order!\n\nBest regards,\nCustomer Support Team"
+    "draft_reply": "Hello Daniel,\n\nThank you for contacting us regarding your order (C789) for the wireless mouse. \n\nI have checked your order details and can confirm that your order is currently processing under tracking number TRK1003 with an estimated delivery date of December 12, 2026. \n\nRegarding your billing statement, please note that our support tools are designed for order and shipping management and do not have access to inspect payment transactions or verify banking charges. Because we cannot verify payment records directly through our automated tools, I have recorded your issue for further review. \n\nFor your security and the fastest resolution regarding the duplicate charge, we recommend contacting your financial institution or our secure billing support channel directly with your transaction reference, date, and amount.\n\nPlease let us know if you need help with anything else regarding your order!\n\nBest regards,  \nCustomer Support Team"
   },
   {
     "ticket_id": "TKT-1004",

@@ -1,4 +1,3 @@
-
 """
 TicketPilot - Multi-Tool Support Agent
 
@@ -6,11 +5,13 @@ Application tools:
 1. lookup_order_status
 2. classify_ticket_category
 3. check_refund_eligibility
+4. escalate_to_human
 """
 
 from typing import Any
 
 from main import lookup_order_status
+from escalation import escalate_to_human
 
 
 # ============================================================
@@ -24,14 +25,12 @@ def classify_ticket_category(text: str) -> str:
         return "other"
 
     normalized_text = text.lower()
-
     keywords = {
         "billing": [
             "refund", "billing", "charged", "charge",
             "payment", "paid", "deducted", "invoice",
             "transaction", "overcharged", "double charge",
         ],
-
         "shipping": [
             "shipping", "shipment", "delivery",
             "delivered", "shipped", "tracking",
@@ -39,7 +38,6 @@ def classify_ticket_category(text: str) -> str:
             "delayed", "delay", "address",
             "damaged", "broken", "missing package",
         ],
-
         "bug": [
             "crash", "crashes", "error", "bug",
             "login", "log in", "password",
@@ -51,19 +49,16 @@ def classify_ticket_category(text: str) -> str:
     }
 
     scores = {}
-
     for category, terms in keywords.items():
         scores[category] = sum(
             1 for term in terms if term in normalized_text
         )
 
     highest_score = max(scores.values())
-
     if highest_score == 0:
         return "other"
 
     priority = ["billing", "shipping", "bug"]
-
     for category in priority:
         if scores[category] == highest_score:
             return category
@@ -78,15 +73,12 @@ def classify_ticket_category(text: str) -> str:
 def check_refund_eligibility(
     order_id: str,
 ) -> dict[str, Any]:
-    """
-    Check refund-review eligibility using simulated rules.
+    """Check simulated refund-review eligibility.
 
     Delivered and cancelled orders qualify for refund review.
     Other statuses do not qualify under these demo rules.
-
     This function does not process actual refunds.
     """
-
     if not isinstance(order_id, str) or not order_id.strip():
         return {
             "found": False,
@@ -95,7 +87,6 @@ def check_refund_eligibility(
         }
 
     normalized_id = order_id.strip().upper()
-
     order_result = lookup_order_status(normalized_id)
 
     if not order_result.get("found"):
@@ -111,7 +102,6 @@ def check_refund_eligibility(
 
     order = order_result["order"]
     status = order["status"]
-
     eligible_statuses = {"Delivered", "Cancelled"}
     eligible = status in eligible_statuses
 
@@ -149,6 +139,7 @@ TOOL_FUNCTIONS = {
     "lookup_order_status": lookup_order_status,
     "classify_ticket_category": classify_ticket_category,
     "check_refund_eligibility": check_refund_eligibility,
+    "escalate_to_human": escalate_to_human,
 }
 
 
@@ -173,10 +164,8 @@ def execute_tool(
         }
 
     function = TOOL_FUNCTIONS[function_name]
-
     try:
         return function(**arguments)
-
     except TypeError:
         return {
             "error": (

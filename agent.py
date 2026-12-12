@@ -3,7 +3,7 @@
 TicketPilot - Multi-Tool Support Ticket Triage Agent
 
 Features:
-- Three application-defined Python tools.
+- Four application-defined Python tools, including human escalation.
 - Manual multi-round Gemini function calling.
 - Five-round safety cap.
 - Bounded retries for transient API errors.
@@ -104,6 +104,10 @@ AVAILABLE TOOLS:
 3. check_refund_eligibility(order_id)
    Checks simulated refund-review eligibility.
 
+4. escalate_to_human(reason)
+   Records a simulated human-review request in the ticket result.
+   It does not contact or notify a real person.
+
 MANDATORY INSTRUCTIONS:
 
 1. ALWAYS call classify_ticket_category for every ticket.
@@ -149,22 +153,42 @@ MANDATORY INSTRUCTIONS:
    changed an address, or performed any external action
    unless an actual tool has performed that action.
 
-10. No human escalation tool currently exists.
-    When human assistance is needed, recommend it honestly.
-    Do not claim an escalation has already happened.
+10. Use escalate_to_human(reason) when a ticket cannot be
+    safely resolved with the available tools, when critical
+    facts conflict, when payment/security review is required,
+    or when tool results are incomplete or contradictory.
 
-11. Do not call the same tool repeatedly when its result
+11. Escalate duplicate-payment and unauthorized-payment
+    complaints because the available tools cannot inspect
+    payment transactions. For these tickets, classify the
+    issue and retrieve order context when an order ID exists,
+    then create a human-review record.
+
+12. Escalate conflicting order information when the correct
+    order cannot be established. Do not guess which order is
+    authoritative.
+
+13. Do not escalate routine tickets that can be accurately
+    resolved using the available tools. Call the escalation
+    tool at most once per ticket.
+
+14. The escalation tool creates a SIMULATED local review
+    record in the project results. It does not notify, contact,
+    or assign a real human agent. Never claim a real person
+    has been notified or that external action has occurred.
+
+15. Do not call the same tool repeatedly when its result
     already provides the required information.
 
-12. Use tool outputs as the source of factual information.
+16. Use tool outputs as the source of factual information.
 
-13. The final answer must be a short, polite,
+17. The final answer must be a short, polite,
     professional customer-facing draft.
 
-14. Do not expose internal tool names or implementation
+18. Do not expose internal tool names or implementation
     details in the customer-facing reply.
 
-15. If information is missing or a tool fails,
+19. If information is missing or a tool fails,
     communicate the limitation honestly.
 """
 
@@ -174,7 +198,7 @@ MANDATORY INSTRUCTIONS:
 # ============================================================
 
 def build_tool() -> types.Tool:
-    """Declare all three TicketPilot application tools."""
+    """Declare the four TicketPilot application tools."""
 
     order_lookup = types.FunctionDeclaration(
 
@@ -271,12 +295,50 @@ def build_tool() -> types.Tool:
 
     )
 
+    human_escalation = types.FunctionDeclaration(
+
+        name="escalate_to_human",
+
+        description=(
+            "Create a simulated human-review record when a support "
+            "ticket cannot be safely resolved, when important facts "
+            "conflict, or when specialist review is required. Use this "
+            "for duplicate-payment disputes because the available tools "
+            "cannot inspect payment transactions. This tool records the "
+            "reason locally in TicketPilot results; it does NOT notify "
+            "or contact a real human agent. Call it at most once per ticket."
+        ),
+
+        parameters_json_schema={
+
+            "type": "object",
+
+            "properties": {
+
+                "reason": {
+                    "type": "string",
+                    "description": (
+                        "Concise, factual explanation of why this ticket "
+                        "requires human review. Do not include secrets or "
+                        "unnecessary personal information."
+                    ),
+                }
+
+            },
+
+            "required": ["reason"],
+
+        },
+
+    )
+
     return types.Tool(
 
         function_declarations=[
             order_lookup,
             ticket_classifier,
             refund_checker,
+            human_escalation,
         ]
 
     )
@@ -760,8 +822,12 @@ def build_ticket_prompt(
         "- NEVER use check_refund_eligibility for duplicate charges, "
         "unauthorized charges, failed payments, or payment disputes.\n"
         "- For duplicate-payment complaints, explain that the available "
-        "tools cannot verify payment transactions.\n"
-        "- For conflicting order IDs, request clarification.\n"
+        "tools cannot verify payment transactions and create a human-review "
+        "record with escalate_to_human.\n"
+        "- For conflicting order IDs or other unresolved critical facts, "
+        "request clarification and create a human-review record when needed.\n"
+        "- Do not escalate routine issues that the tools can resolve.\n"
+        "- The escalation is simulated and does not notify a real person.\n"
         "- Use actual tool results in your final reply.\n"
         "- Never claim that an external action was performed "
         "unless a tool actually performed it.\n"
@@ -814,6 +880,7 @@ ALLOWED_TOOL_NAMES = {
     "lookup_order_status",
     "classify_ticket_category",
     "check_refund_eligibility",
+    "escalate_to_human",
 }
 
 
@@ -830,6 +897,7 @@ def execute_ticket_tool(
     function_name: str,
     arguments: dict[str, Any],
     ticket: dict[str, Any],
+    human_escalations: list[dict[str, Any]] | None = None,
 ) -> tuple[Any, bool]:
     """Apply deterministic tool policy before executing a requested tool.
 
@@ -845,6 +913,37 @@ def execute_ticket_tool(
             },
             False,
         )
+
+    if function_name == "escalate_to_human":
+        if human_escalations is None:
+            human_escalations = []
+
+        if human_escalations:
+            return (
+                {
+                    "escalated": False,
+                    "blocked": True,
+                    "reason": "A human-review record already exists for this ticket.",
+                    "message": "Only one escalation record is allowed per ticket.",
+                },
+                False,
+            )
+
+        escalation_result = execute_tool(function_name, arguments)
+
+        if not escalation_result.get("escalated"):
+            return escalation_result, False
+
+        human_escalations.append(
+            {
+                "ticket_id": ticket.get("ticket_id", "UNKNOWN"),
+                "reason": escalation_result["reason"],
+                "status": escalation_result["status"],
+                "simulated": True,
+            }
+        )
+
+        return escalation_result, True
 
     if (
         function_name == "check_refund_eligibility"
@@ -905,6 +1004,7 @@ def run_ticket(
 
     tools_called: list[str] = []
     tool_calls_blocked: list[str] = []
+    human_escalations: list[dict[str, Any]] = []
 
     category_result: str | None = None
 
@@ -1016,6 +1116,7 @@ def run_ticket(
                 function_name,
                 arguments,
                 ticket,
+                human_escalations=human_escalations,
             )
 
             if tool_executed:
@@ -1167,6 +1268,8 @@ def run_ticket(
 
         "tool_calls_blocked": tool_calls_blocked,
 
+        "human_escalations": human_escalations,
+
         "tool_rounds": rounds_used,
 
         "safety_cap_reached": safety_cap_reached,
@@ -1196,6 +1299,10 @@ def run_ticket(
 
     if tool_calls_blocked:
         print("Blocked tool requests:", ", ".join(tool_calls_blocked))
+
+    print("Human escalations recorded:", len(human_escalations))
+    for escalation in human_escalations:
+        print("Escalation reason:", escalation["reason"])
 
     print("Tool-calling rounds:", rounds_used)
 
@@ -1274,6 +1381,8 @@ def process_tickets(
 
                 "tool_calls_blocked": [],
 
+                "human_escalations": [],
+
                 "tool_rounds": 0,
 
                 "safety_cap_reached": False,
@@ -1339,6 +1448,11 @@ def print_summary(
     failed = 0
 
     safety_warnings = 0
+    human_escalation_records = [
+        (result.get("ticket_id", "UNKNOWN"), escalation)
+        for result in results
+        for escalation in result.get("human_escalations", [])
+    ]
 
     print("\n" + "=" * 70)
 
@@ -1396,6 +1510,14 @@ def print_summary(
     print("Failed:", failed)
 
     print("Safety cap warnings:", safety_warnings)
+
+    print("Human escalations recorded:", len(human_escalation_records))
+
+    if human_escalation_records:
+        ticket_ids = sorted({ticket_id for ticket_id, _ in human_escalation_records})
+        print("Escalated ticket IDs:", ", ".join(ticket_ids))
+        for ticket_id, escalation in human_escalation_records:
+            print(f"  {ticket_id}: {escalation.get('reason', 'No reason recorded')}")
 
     print("Total tickets:", len(results))
 
