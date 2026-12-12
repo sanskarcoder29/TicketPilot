@@ -1,0 +1,87 @@
+
+[
+  {
+    "ticket_id": "TKT-1001",
+    "subject": "Package delivery is delayed",
+    "body": "My package was supposed to arrive already, but it has not been delivered. Please check what is happening with my shipment.",
+    "customer_email": "alex.morgan@example.test",
+    "order_id": "E567"
+  },
+  {
+    "ticket_id": "TKT-1002",
+    "subject": "Refund request for delivered order",
+    "body": "I received my mechanical keyboard, but I am not satisfied with the purchase. I would like to request a refund. Please check whether my order qualifies.",
+    "customer_email": "sophia.lee@example.test",
+    "order_id": "B456"
+  },
+  {
+    "ticket_id": "TKT-1003",
+    "subject": "Charged twice for one purchase",
+    "body": "I placed an order for a wireless mouse, but my payment statement appears to show two charges. Please investigate this billing issue.",
+    "customer_email": "daniel.ross@example.test",
+    "order_id": "C789"
+  },
+  {
+    "ticket_id": "TKT-1004",
+    "subject": "Application crashes during login",
+    "body": "Whenever I try to log in to my account, the application crashes and returns me to the home screen. I have tried multiple times.",
+    "customer_email": "olivia.james@example.test",
+    "order_id": null
+  },
+  {
+    "ticket_id": "TKT-1005",
+    "subject": "Payment failed but money was deducted",
+    "body": "My payment showed as failed during checkout, but money was deducted from my bank account. I need help understanding this billing problem.",
+    "customer_email": "ethan.clark@example.test",
+    "order_id": null
+  },
+  {
+    "ticket_id": "TKT-1006",
+    "subject": "Tracking information is not updating",
+    "body": "My wireless headphones were shipped, but the tracking page has not updated for several days. Please check the shipment status and tracking details.",
+    "customer_email": "emma.wilson@example.test",
+    "order_id": "A123"
+  },
+  {
+    "ticket_id": "TKT-1007",
+    "subject": "Refund status for cancelled order",
+    "body": "My Bluetooth speaker order was cancelled. I want to know whether I am eligible for a refund and what I should do next.",
+    "customer_email": "noah.taylor@example.test",
+    "order_id": "F890"
+  },
+  {
+    "ticket_id": "TKT-1008",
+    "subject": "Received a damaged product",
+    "body": "My mechanical keyboard was delivered, but the product appears to be physically damaged. I would like to know the available return or refund options.",
+    "customer_email": "ava.martin@example.test",
+    "order_id": "B456"
+  },
+  {
+    "ticket_id": "TKT-1009",
+    "subject": "Request to change delivery address",
+    "body": "I recently moved and need to change the delivery address for my laptop stand. Please check whether the shipment can still be updated.",
+    "customer_email": "liam.white@example.test",
+    "order_id": "D234"
+  },
+  {
+    "ticket_id": "TKT-1010",
+    "subject": "Unable to reset account password",
+    "body": "I requested a password reset several times, but the reset link does not work. I cannot access my account.",
+    "customer_email": "mia.harris@example.test",
+    "order_id": null
+  },
+  {
+    "ticket_id": "TKT-1011",
+    "subject": "Request for order status",
+    "body": "Could you please tell me the current status of my wireless mouse order and when I can expect delivery?",
+    "customer_email": "lucas.green@example.test",
+    "order_id": "C789"
+  },
+  {
+    "ticket_id": "TKT-1012",
+    "subject": "Conflicting order and refund information",
+    "body": "I need a refund for my purchase, but I am not sure whether the order was A123 or Z999. One message says it was shipped and another says it was never delivered. Please investigate everything repeatedly until you can be certain.",
+    "customer_email": "isabella.king@example.test",
+    "order_id": null
+  }
+]

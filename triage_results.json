@@ -1,0 +1,146 @@
+[
+  {
+    "ticket_id": "TKT-1001",
+    "category": "shipping",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status"
+    ],
+    "tool_rounds": 1,
+    "safety_cap_reached": false,
+    "category_fallback_used": false,
+    "draft_reply": "Dear Customer,\n\nThank you for reaching out to us. I have checked the status of your order (E567) for the USB-C Hub. According to our current shipping records, your package is currently delayed, with an estimated delivery date of December 11, 2026 (Tracking Number: TRK1005). \n\nWe sincerely apologize for the delay and any inconvenience this may cause. Please let us know if you have any additional questions or need further assistance.\n\nBest regards,\nCustomer Support Team"
+  },
+  {
+    "ticket_id": "TKT-1002",
+    "category": "billing",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "check_refund_eligibility"
+    ],
+    "tool_rounds": 1,
+    "safety_cap_reached": false,
+    "category_fallback_used": false,
+    "draft_reply": "- **Suggested category:** billing\n- **Tools used:** classify_ticket_category, lookup_order_status, check_refund_eligibility\n- **Draft customer reply:**\n  Hello Sophia,\n\n  Thank you for reaching out to us. We have checked your order (B456) for the Mechanical Keyboard, which shows as delivered on December 6, 2026. \n\n  Based on our simulated guidelines, your order qualifies for a refund review. Please note that this check indicates eligibility for review rather than an automatic approval or processed refund. \n\n  If you would like to proceed with the refund review, please let us know or reply to this message so our team can assist you further.\n\n  Best regards,\n  Customer Support Team"
+  },
+  {
+    "ticket_id": "TKT-1003",
+    "category": "billing",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status"
+    ],
+    "tool_calls_blocked": [],
+    "tool_rounds": 2,
+    "safety_cap_reached": false,
+    "category_fallback_used": false,
+    "draft_reply": "Dear Daniel,\n\nThank you for reaching out to us. We have located your order for the wireless mouse (Order ID: C789), which is currently processing with estimated delivery on December 12, 2026 (Tracking Number: TRK1003).\n\nRegarding your concern about multiple charges, please note that our support tools are designed to check order and shipping status, and they cannot inspect payment transactions or verify whether a duplicate charge occurred. \n\nBecause we are unable to review billing transactions directly, we recommend contacting our secure billing-support channel with your transaction reference, date, and amount so they can investigate this issue further. Please let us know if you need help with anything else regarding your order!\n\nBest regards,\nCustomer Support Team"
+  },
+  {
+    "ticket_id": "TKT-1004",
+    "category": "bug",
+    "tools_called": [
+      "classify_ticket_category"
+    ],
+    "tool_rounds": 1,
+    "safety_cap_reached": false,
+    "category_fallback_used": false,
+    "draft_reply": "Hello Olivia,\n\nThank you for reaching out to support. I understand how frustrating it is when the application crashes repeatedly while trying to log in. \n\nOur team has received your ticket regarding this login bug. To help us investigate further, could you please let us know what device and operating system you are using, and whether you have tried reinstalling the application or clearing your cache? \n\nWe appreciate your patience as we work to resolve this issue for you.\n\nBest regards,\nCustomer Support Team"
+  },
+  {
+    "ticket_id": "TKT-1005",
+    "category": "billing",
+    "tools_called": [
+      "classify_ticket_category"
+    ],
+    "tool_rounds": 1,
+    "safety_cap_reached": false,
+    "category_fallback_used": false,
+    "draft_reply": "- **Suggested Category:** billing\n- **Tools Used:** `classify_ticket_category`\n- **Draft Customer Reply:**\n\nHello Ethan,\n\nThank you for contacting our support team. I understand that your payment showed as failed during checkout, yet funds were deducted from your bank account. \n\nBecause your order ID was not provided in your message, could you please reply with your order number or the email address used during checkout? Once we have that detail, we will gladly look into this billing issue for you right away.\n\nBest regards,  \nCustomer Support Team"
+  },
+  {
+    "ticket_id": "TKT-1006",
+    "category": "shipping",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status"
+    ],
+    "tool_rounds": 1,
+    "safety_cap_reached": false,
+    "category_fallback_used": false,
+    "draft_reply": "- **Suggested category:** shipping\n- **Tools used:** `classify_ticket_category`, `lookup_order_status`\n- **Draft customer reply:**\n  Hello Emma,\n\n  Thank you for reaching out to us. I've checked the status of your order (A123) for the Wireless Headphones. The current shipping status is **Shipped** with tracking number **TRK1001**, and it has an estimated delivery date of **2026-12-10**. \n\n  Sometimes carrier updates can be delayed while in transit, but your package is on its way. Please let us know if it does not arrive by the estimated date!\n\n  Best regards,\n  Customer Support Team"
+  },
+  {
+    "ticket_id": "TKT-1007",
+    "category": "billing",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "check_refund_eligibility"
+    ],
+    "tool_rounds": 1,
+    "safety_cap_reached": false,
+    "category_fallback_used": false,
+    "draft_reply": "Hello Noah,\n\nThank you for reaching out to us. \n\nWe have checked the status of your order for the Bluetooth Speaker (Order ID: F890), which is currently marked as cancelled. Based on our current review criteria, your cancelled order qualifies for a refund review. \n\nPlease note that this check indicates eligibility for review rather than an approved or processed refund. If you have any further questions or need additional assistance regarding your refund status, please let us know.\n\nBest regards,  \nCustomer Support Team"
+  },
+  {
+    "ticket_id": "TKT-1008",
+    "category": "shipping",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "check_refund_eligibility"
+    ],
+    "tool_rounds": 1,
+    "safety_cap_reached": false,
+    "category_fallback_used": false,
+    "draft_reply": "**Suggested Category:** shipping\n\n**Tools Used:**\n- `classify_ticket_category`\n- `lookup_order_status`\n- `check_refund_eligibility`\n\n**Draft Customer Reply:**\nDear Ava,\n\nThank you for reaching out to us. We are sorry to hear that your mechanical keyboard arrived damaged. \n\nWe looked up your order (B456) and see that it was delivered on December 6, 2026. Based on our simulated policy review, your order is currently eligible for a refund review. \n\nPlease reply to this message with photos of the damaged product so we can guide you through the next steps for your return and replacement or refund.\n\nBest regards,  \nCustomer Support Team"
+  },
+  {
+    "ticket_id": "TKT-1009",
+    "category": "shipping",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status"
+    ],
+    "tool_rounds": 1,
+    "safety_cap_reached": false,
+    "category_fallback_used": false,
+    "draft_reply": "- **Suggested category:** shipping\n- **Tools used:** `classify_ticket_category`, `lookup_order_status`\n- **Draft customer reply:**\n  Hello Liam,\n\n  Thank you for reaching out. I checked the status of your order (D234 for the Laptop Stand), and it is currently \"Out for Delivery\" with tracking number TRK1004, with an estimated delivery of December 8, 2026. \n\n  Because your package is already out for delivery, we are unfortunately unable to update the shipping address at this stage. We recommend contacting the carrier directly using your tracking number to see if they can hold the package for pickup or redirect it. Please let us know if you need any further assistance!\n\n  Best regards,\n  Customer Support Team"
+  },
+  {
+    "ticket_id": "TKT-1010",
+    "category": "bug",
+    "tools_called": [
+      "classify_ticket_category"
+    ],
+    "tool_rounds": 1,
+    "safety_cap_reached": false,
+    "category_fallback_used": false,
+    "draft_reply": "Hello,\n\nThank you for reaching out to us. We are sorry to hear that you are having trouble accessing your account and that the password reset links are not working. \n\nSince this appears to be a technical issue with the password reset feature, our team is looking into what might be causing the problem. In the meantime, please try clearing your browser cache and cookies, or attempting the reset from a different browser or private/incognito window. \n\nIf you continue to experience issues, please let us know so we can assist you further.\n\nBest regards,\nTicketPilot Support Team"
+  },
+  {
+    "ticket_id": "TKT-1011",
+    "category": "shipping",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status"
+    ],
+    "tool_rounds": 1,
+    "safety_cap_reached": false,
+    "category_fallback_used": false,
+    "draft_reply": "Hello Lucas,\n\nThank you for reaching out to us. \n\nI checked the status of your wireless mouse order (C789). It is currently in \"Processing\" status, and the estimated delivery date is December 12, 2026. Your tracking number is TRK1003.\n\nPlease let us know if you need any further assistance!\n\nBest regards,\nCustomer Support Team"
+  },
+  {
+    "ticket_id": "TKT-1012",
+    "category": "shipping",
+    "tools_called": [
+      "classify_ticket_category"
+    ],
+    "tool_rounds": 1,
+    "safety_cap_reached": false,
+    "category_fallback_used": false,
+    "draft_reply": "Dear Customer,\n\nThank you for reaching out to us. We would be more than happy to help you with your refund request and look into your order details. However, your message mentions two different order numbers (A123 and Z999), and we want to ensure we are looking at the correct purchase.\n\nCould you please reply with the exact order ID you need assistance with? Once you provide that information, we can check its status and review your refund eligibility right away.\n\nBest regards,\nCustomer Support Team"
+  }
+]
