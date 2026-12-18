@@ -4,25 +4,163 @@
     "category": "shipping",
     "tools_called": [
       "classify_ticket_category",
-      "lookup_order_status"
+      "lookup_order_status",
+      "search_policy_docs"
+    ],
+    "tool_calls_blocked": [],
+    "human_escalations": [],
+    "policy_retrieval_required": true,
+    "policy_retrieval_attempted": true,
+    "policy_retrievals": [
+      {
+        "query": "Package delivery delayed shipment policy delivery window",
+        "found": true,
+        "best_similarity": 0.7349,
+        "minimum_similarity": 0.6,
+        "citations": [
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.7349
+          },
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6145
+          },
+          {
+            "source": "escalation_policy.txt",
+            "chunk_id": "escalation_policy.txt#chunk-001",
+            "similarity": 0.6113
+          }
+        ],
+        "retrieved_chunks": [
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.7349,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY SHIPPING AND DELIVERY POLICY Document ID: POLICY-SHIPPING-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Estimated delivery dates shown in order information are estimates, not guaranteed delivery commitments. 2. Customers may use the tracking information associated with their order to check the latest available shipment status. 3. Tracking information may not update continuously. A temporary lack of tracking updates does not independently prove that a parcel is lost. 4. If an order is marked delayed or its estimated delivery date has passed, the support agent should acknowledge the delay and review the available order information. 5. If an order remains undelivered more than two business days after its estimated delivery date, the case should be referred for human review. 6. Never invent a new delivery date, claim that a courier has been contacted, or promise that a parcel will arrive on a particular day unless verified information is available. 7. If the order record does not contain an estimated delivery date, explain that the available system cannot confirm one."
+          },
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6145,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY REFUND REVIEW POLICY Document ID: POLICY-REFUND-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Refund requests for delivered products must be raised within 30 calendar days from the recorded delivery date. 2. Products submitted for refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the order. 3. A delivered order may be submitted for refund review. A cancelled order may also be submitted for review, but the payment-capture status must be checked before any refund decision. 4. Refund eligibility returned by TicketPilot is preliminary review eligibility only. It does not mean a refund is approved, issued, or processed. 5. The customer must provide a valid order ID. If the order ID is missing or cannot be found, request clarification instead of guessing. 6. The final refund decision requires human review. Do not promise that a refund will be approved. 7. This policy does not specify a refund-processing timeline. Never invent or promise a number of working days."
+          },
+          {
+            "source": "escalation_policy.txt",
+            "chunk_id": "escalation_policy.txt#chunk-001",
+            "similarity": 0.6113,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY HUMAN REVIEW AND ESCALATION POLICY Document ID: POLICY-ESCALATION-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A ticket should be referred for human review when the available system information is insufficient to provide a reliable answer. 2. Duplicate-payment complaints and unauthorized payment concerns require human review because TicketPilot cannot inspect payment transactions. 3. Conflicting order identifiers, contradictory order records, or unresolved important facts should be referred for review. 4. Shipping cases that remain undelivered more than two business days after the estimated delivery date should be referred for human review. 5. When a customer asks about a policy that is not covered by the available policy documents, the agent must state that the policy cannot be confirmed and should request human assistance where necessary. 6. Escalation notes should contain a concise reason and the relevant ticket identifier. Do not include passwords, payment-card security codes, or unnecessary personal data. 7. TicketPilot's escalation function only creates a simulated local human-review record. It does not notify, contact, or assign a real employee. 8. The customer-facing reply must never claim that a real human has been contacted or that an external support case has been opened."
+          }
+        ],
+        "message": "Use only the retrieved policy text for policy claims. Cite the source filename and chunk ID. If the retrieved text does not answer the question, say that the policy cannot be confirmed.",
+        "error": null
+      }
+    ],
+    "policy_citations": [
+      {
+        "source": "shipping_policy.txt",
+        "chunk_id": "shipping_policy.txt#chunk-001",
+        "similarity": 0.7349
+      },
+      {
+        "source": "refund_policy.txt",
+        "chunk_id": "refund_policy.txt#chunk-001",
+        "similarity": 0.6145
+      },
+      {
+        "source": "escalation_policy.txt",
+        "chunk_id": "escalation_policy.txt#chunk-001",
+        "similarity": 0.6113
+      }
     ],
     "tool_rounds": 1,
     "safety_cap_reached": false,
     "category_fallback_used": false,
-    "draft_reply": "Dear Customer,\n\nThank you for reaching out to us. I have checked the status of your order (E567) for the USB-C Hub. According to our current shipping records, your package is currently delayed, with an estimated delivery date of December 11, 2026 (Tracking Number: TRK1005). \n\nWe sincerely apologize for the delay and any inconvenience this may cause. Please let us know if you have any additional questions or need further assistance.\n\nBest regards,\nCustomer Support Team"
+    "draft_reply": "Hello Alex,\n\nThank you for contacting TicketPilot support. I have checked your shipment details for order E567 (USB-C Hub). The current status in our system is \"Delayed,\" with tracking number TRK1005 and an estimated delivery date of December 11, 2026.\n\nAccording to our shipping policy (`shipping_policy.txt#chunk-001`), estimated delivery dates are estimates rather than guaranteed commitments, and tracking information may not update continuously. Additionally, our policy notes that if an order remains undelivered more than two business days after its estimated delivery date, the case should be referred for human review. \n\nPlease feel free to use your tracking number to check for any updates. Let us know if you need any further assistance!\n\nBest regards,\nTicketPilot Support\n\nPolicy sources used:\n- shipping_policy.txt (shipping_policy.txt#chunk-001)\n- refund_policy.txt (refund_policy.txt#chunk-001)\n- escalation_policy.txt (escalation_policy.txt#chunk-001)"
   },
   {
     "ticket_id": "TKT-1002",
     "category": "billing",
     "tools_called": [
       "classify_ticket_category",
+      "search_policy_docs",
       "lookup_order_status",
       "check_refund_eligibility"
     ],
-    "tool_rounds": 1,
+    "tool_calls_blocked": [],
+    "human_escalations": [],
+    "policy_retrieval_required": true,
+    "policy_retrieval_attempted": true,
+    "policy_retrievals": [
+      {
+        "query": "Customer policy question: Refund request for delivered order. Details: I received my mechanical keyboard, but I am not satisfied with the purchase. I would like to request a refund. Please check whether my order qualifies.",
+        "found": true,
+        "best_similarity": 0.7253,
+        "minimum_similarity": 0.6,
+        "citations": [
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.7253
+          },
+          {
+            "source": "returns_policy.txt",
+            "chunk_id": "returns_policy.txt#chunk-001",
+            "similarity": 0.6987
+          },
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.6265
+          }
+        ],
+        "retrieved_chunks": [
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.7253,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY REFUND REVIEW POLICY Document ID: POLICY-REFUND-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Refund requests for delivered products must be raised within 30 calendar days from the recorded delivery date. 2. Products submitted for refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the order. 3. A delivered order may be submitted for refund review. A cancelled order may also be submitted for review, but the payment-capture status must be checked before any refund decision. 4. Refund eligibility returned by TicketPilot is preliminary review eligibility only. It does not mean a refund is approved, issued, or processed. 5. The customer must provide a valid order ID. If the order ID is missing or cannot be found, request clarification instead of guessing. 6. The final refund decision requires human review. Do not promise that a refund will be approved. 7. This policy does not specify a refund-processing timeline. Never invent or promise a number of working days."
+          },
+          {
+            "source": "returns_policy.txt",
+            "chunk_id": "returns_policy.txt#chunk-001",
+            "similarity": 0.6987,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY PRODUCT RETURNS POLICY Document ID: POLICY-RETURNS-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A customer should initiate a product return request within 30 calendar days from the recorded delivery date. 2. Products submitted for return should be unused and in their original condition. 3. The customer should include the standard accessories and packaging supplied with the product. 4. A return request must include a valid order ID so that the support team can identify the relevant purchase. 5. A return request and a refund request are related but are not identical. Do not claim that submitting a return request automatically guarantees a refund. 6. TicketPilot can retrieve order information and provide preliminary refund-review eligibility. It cannot approve, collect, or process an actual returned product. 7. If the return conditions are unclear or the product condition cannot be verified, request human review. 8. This demonstration policy does not define a return shipping label, pickup arrangement, or processing deadline. Do not invent these details."
+          },
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.6265,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY SHIPPING AND DELIVERY POLICY Document ID: POLICY-SHIPPING-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Estimated delivery dates shown in order information are estimates, not guaranteed delivery commitments. 2. Customers may use the tracking information associated with their order to check the latest available shipment status. 3. Tracking information may not update continuously. A temporary lack of tracking updates does not independently prove that a parcel is lost. 4. If an order is marked delayed or its estimated delivery date has passed, the support agent should acknowledge the delay and review the available order information. 5. If an order remains undelivered more than two business days after its estimated delivery date, the case should be referred for human review. 6. Never invent a new delivery date, claim that a courier has been contacted, or promise that a parcel will arrive on a particular day unless verified information is available. 7. If the order record does not contain an estimated delivery date, explain that the available system cannot confirm one."
+          }
+        ],
+        "message": "Use only the retrieved policy text for policy claims. Cite the source filename and chunk ID. If the retrieved text does not answer the question, say that the policy cannot be confirmed.",
+        "error": null
+      }
+    ],
+    "policy_citations": [
+      {
+        "source": "refund_policy.txt",
+        "chunk_id": "refund_policy.txt#chunk-001",
+        "similarity": 0.7253
+      },
+      {
+        "source": "returns_policy.txt",
+        "chunk_id": "returns_policy.txt#chunk-001",
+        "similarity": 0.6987
+      },
+      {
+        "source": "shipping_policy.txt",
+        "chunk_id": "shipping_policy.txt#chunk-001",
+        "similarity": 0.6265
+      }
+    ],
+    "tool_rounds": 2,
     "safety_cap_reached": false,
     "category_fallback_used": false,
-    "draft_reply": "- **Suggested category:** billing\n- **Tools used:** classify_ticket_category, lookup_order_status, check_refund_eligibility\n- **Draft customer reply:**\n  Hello Sophia,\n\n  Thank you for reaching out to us. We have checked your order (B456) for the Mechanical Keyboard, which shows as delivered on December 6, 2026. \n\n  Based on our simulated guidelines, your order qualifies for a refund review. Please note that this check indicates eligibility for review rather than an automatic approval or processed refund. \n\n  If you would like to proceed with the refund review, please let us know or reply to this message so our team can assist you further.\n\n  Best regards,\n  Customer Support Team"
+    "draft_reply": "Ticket Classification: billing\n\nHello Sophia,\n\nWe have checked your order (B456) for the Mechanical Keyboard, and our system shows that the order is currently marked as Delivered. Based on our preliminary review, your order is eligible for a refund review (refund_policy.txt#chunk-001, returns_policy.txt#chunk-001). \n\nPlease note that this preliminary eligibility indicates that your order qualifies for review, but it does not mean a refund is approved, issued, or processed (refund_policy.txt#chunk-001). Under our demonstration policies, refund requests must be raised within 30 calendar days from the recorded delivery date, and products should be unused, in their original condition, with standard accessories and packaging (refund_policy.txt#chunk-001). The final refund decision requires further review (refund_policy.txt#chunk-001).\n\nPlease let us know if you would like to proceed further with your request.\n\nPolicy sources used:\n- refund_policy.txt (refund_policy.txt#chunk-001)\n- returns_policy.txt (returns_policy.txt#chunk-001)\n- shipping_policy.txt (shipping_policy.txt#chunk-001)"
   },
   {
     "ticket_id": "TKT-1003",
@@ -30,68 +168,433 @@
     "tools_called": [
       "classify_ticket_category",
       "lookup_order_status",
+      "search_policy_docs",
       "escalate_to_human"
     ],
     "tool_calls_blocked": [],
     "human_escalations": [
       {
         "ticket_id": "TKT-1003",
-        "reason": "Customer reported a duplicate charge on order C789. Available tools cannot inspect payment transactions, requiring human review.",
+        "reason": "Duplicate-payment complaint for order C789 requiring payment transaction inspection, which cannot be performed by available tools.",
         "status": "recorded_for_human_review",
         "simulated": true
       }
     ],
+    "policy_retrieval_required": true,
+    "policy_retrieval_attempted": true,
+    "policy_retrievals": [
+      {
+        "query": "duplicate charge billing dispute refund policy",
+        "found": true,
+        "best_similarity": 0.7551,
+        "minimum_similarity": 0.6,
+        "citations": [
+          {
+            "source": "billing_policy.txt",
+            "chunk_id": "billing_policy.txt#chunk-001",
+            "similarity": 0.7551
+          },
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6097
+          }
+        ],
+        "retrieved_chunks": [
+          {
+            "source": "billing_policy.txt",
+            "chunk_id": "billing_policy.txt#chunk-001",
+            "similarity": 0.7551,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY BILLING AND PAYMENT SUPPORT POLICY Document ID: POLICY-BILLING-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A customer reporting a duplicate charge, unauthorized transaction, or payment dispute must be handled as a billing issue. 2. TicketPilot's demonstration order database does not contain bank statements, payment gateway records, or transaction-level payment history. 3. The order lookup and merchandise refund eligibility tools cannot verify whether a payment was duplicated or whether a bank transaction succeeded. 4. Never use merchandise refund eligibility as evidence that a duplicate payment occurred or that a payment has been reversed. 5. Ask the customer to contact the appropriate secure billing support channel and provide the transaction reference, date, and amount through that secure channel. 6. Do not ask customers to disclose passwords, card security codes, one-time passwords, or complete payment-card numbers. 7. Duplicate-payment and unresolved payment disputes require human review. 8. This policy does not define a payment investigation timeline. Never promise that a disputed amount will be reversed by a specific date."
+          },
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6097,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY REFUND REVIEW POLICY Document ID: POLICY-REFUND-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Refund requests for delivered products must be raised within 30 calendar days from the recorded delivery date. 2. Products submitted for refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the order. 3. A delivered order may be submitted for refund review. A cancelled order may also be submitted for review, but the payment-capture status must be checked before any refund decision. 4. Refund eligibility returned by TicketPilot is preliminary review eligibility only. It does not mean a refund is approved, issued, or processed. 5. The customer must provide a valid order ID. If the order ID is missing or cannot be found, request clarification instead of guessing. 6. The final refund decision requires human review. Do not promise that a refund will be approved. 7. This policy does not specify a refund-processing timeline. Never invent or promise a number of working days."
+          }
+        ],
+        "message": "Use only the retrieved policy text for policy claims. Cite the source filename and chunk ID. If the retrieved text does not answer the question, say that the policy cannot be confirmed.",
+        "error": null
+      }
+    ],
+    "retrieved_policy_citations": [
+      {
+        "source": "billing_policy.txt",
+        "chunk_id": "billing_policy.txt#chunk-001",
+        "similarity": 0.7551
+      },
+      {
+        "source": "refund_policy.txt",
+        "chunk_id": "refund_policy.txt#chunk-001",
+        "similarity": 0.6097
+      }
+    ],
+    "policy_citations": [
+      {
+        "source": "billing_policy.txt",
+        "chunk_id": "billing_policy.txt#chunk-001",
+        "similarity": 0.7551
+      }
+    ],
+    "uncited_retrieved_policy_citations": [
+      {
+        "source": "refund_policy.txt",
+        "chunk_id": "refund_policy.txt#chunk-001",
+        "similarity": 0.6097
+      }
+    ],
+    "policy_citation_validation_passed": true,
     "tool_rounds": 1,
     "safety_cap_reached": false,
     "category_fallback_used": false,
-    "draft_reply": "Hello Daniel,\n\nThank you for contacting us regarding your order (C789) for the wireless mouse. \n\nI have checked your order details and can confirm that your order is currently processing under tracking number TRK1003 with an estimated delivery date of December 12, 2026. \n\nRegarding your billing statement, please note that our support tools are designed for order and shipping management and do not have access to inspect payment transactions or verify banking charges. Because we cannot verify payment records directly through our automated tools, I have recorded your issue for further review. \n\nFor your security and the fastest resolution regarding the duplicate charge, we recommend contacting your financial institution or our secure billing support channel directly with your transaction reference, date, and amount.\n\nPlease let us know if you need help with anything else regarding your order!\n\nBest regards,  \nCustomer Support Team"
+    "draft_reply": "Hello Daniel,\n\nThank you for contacting us regarding your order (C789) for the wireless mouse.\n\nPlease contact our secure billing support channel and provide your transaction reference, date, and exact amount through that secure channel (billing_policy.txt#chunk-001). Please note that we do not ask customers to disclose passwords, card security codes, one-time passwords, or complete payment-card numbers (billing_policy.txt#chunk-001), and our policy does not define a payment investigation timeline or promise that a disputed amount will be reversed by a specific date (billing_policy.txt#chunk-001).\n\nBest regards,\nCustomer Support Team\n\nTransparency note: TicketPilot records this review request locally for demonstration purposes only. It does not contact, notify, or assign a real employee. For actual assistance, please contact the appropriate official support channel directly.\n\nPolicy citations used:\n- billing_policy.txt (billing_policy.txt#chunk-001)"
   },
   {
     "ticket_id": "TKT-1004",
     "category": "bug",
     "tools_called": [
-      "classify_ticket_category"
+      "classify_ticket_category",
+      "search_policy_docs"
     ],
+    "tool_calls_blocked": [],
+    "human_escalations": [],
+    "policy_retrieval_required": true,
+    "policy_retrieval_attempted": true,
+    "policy_retrievals": [
+      {
+        "query": "application crash login error troubleshooting policy",
+        "found": true,
+        "best_similarity": 0.6395,
+        "minimum_similarity": 0.6,
+        "citations": [
+          {
+            "source": "billing_policy.txt",
+            "chunk_id": "billing_policy.txt#chunk-001",
+            "similarity": 0.6395
+          },
+          {
+            "source": "escalation_policy.txt",
+            "chunk_id": "escalation_policy.txt#chunk-001",
+            "similarity": 0.636
+          },
+          {
+            "source": "returns_policy.txt",
+            "chunk_id": "returns_policy.txt#chunk-001",
+            "similarity": 0.618
+          }
+        ],
+        "retrieved_chunks": [
+          {
+            "source": "billing_policy.txt",
+            "chunk_id": "billing_policy.txt#chunk-001",
+            "similarity": 0.6395,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY BILLING AND PAYMENT SUPPORT POLICY Document ID: POLICY-BILLING-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A customer reporting a duplicate charge, unauthorized transaction, or payment dispute must be handled as a billing issue. 2. TicketPilot's demonstration order database does not contain bank statements, payment gateway records, or transaction-level payment history. 3. The order lookup and merchandise refund eligibility tools cannot verify whether a payment was duplicated or whether a bank transaction succeeded. 4. Never use merchandise refund eligibility as evidence that a duplicate payment occurred or that a payment has been reversed. 5. Ask the customer to contact the appropriate secure billing support channel and provide the transaction reference, date, and amount through that secure channel. 6. Do not ask customers to disclose passwords, card security codes, one-time passwords, or complete payment-card numbers. 7. Duplicate-payment and unresolved payment disputes require human review. 8. This policy does not define a payment investigation timeline. Never promise that a disputed amount will be reversed by a specific date."
+          },
+          {
+            "source": "escalation_policy.txt",
+            "chunk_id": "escalation_policy.txt#chunk-001",
+            "similarity": 0.636,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY HUMAN REVIEW AND ESCALATION POLICY Document ID: POLICY-ESCALATION-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A ticket should be referred for human review when the available system information is insufficient to provide a reliable answer. 2. Duplicate-payment complaints and unauthorized payment concerns require human review because TicketPilot cannot inspect payment transactions. 3. Conflicting order identifiers, contradictory order records, or unresolved important facts should be referred for review. 4. Shipping cases that remain undelivered more than two business days after the estimated delivery date should be referred for human review. 5. When a customer asks about a policy that is not covered by the available policy documents, the agent must state that the policy cannot be confirmed and should request human assistance where necessary. 6. Escalation notes should contain a concise reason and the relevant ticket identifier. Do not include passwords, payment-card security codes, or unnecessary personal data. 7. TicketPilot's escalation function only creates a simulated local human-review record. It does not notify, contact, or assign a real employee. 8. The customer-facing reply must never claim that a real human has been contacted or that an external support case has been opened."
+          },
+          {
+            "source": "returns_policy.txt",
+            "chunk_id": "returns_policy.txt#chunk-001",
+            "similarity": 0.618,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY PRODUCT RETURNS POLICY Document ID: POLICY-RETURNS-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A customer should initiate a product return request within 30 calendar days from the recorded delivery date. 2. Products submitted for return should be unused and in their original condition. 3. The customer should include the standard accessories and packaging supplied with the product. 4. A return request must include a valid order ID so that the support team can identify the relevant purchase. 5. A return request and a refund request are related but are not identical. Do not claim that submitting a return request automatically guarantees a refund. 6. TicketPilot can retrieve order information and provide preliminary refund-review eligibility. It cannot approve, collect, or process an actual returned product. 7. If the return conditions are unclear or the product condition cannot be verified, request human review. 8. This demonstration policy does not define a return shipping label, pickup arrangement, or processing deadline. Do not invent these details."
+          }
+        ],
+        "message": "Use only the retrieved policy text for policy claims. Cite the source filename and chunk ID. If the retrieved text does not answer the question, say that the policy cannot be confirmed.",
+        "error": null
+      }
+    ],
+    "retrieved_policy_citations": [
+      {
+        "source": "billing_policy.txt",
+        "chunk_id": "billing_policy.txt#chunk-001",
+        "similarity": 0.6395
+      },
+      {
+        "source": "escalation_policy.txt",
+        "chunk_id": "escalation_policy.txt#chunk-001",
+        "similarity": 0.636
+      },
+      {
+        "source": "returns_policy.txt",
+        "chunk_id": "returns_policy.txt#chunk-001",
+        "similarity": 0.618
+      }
+    ],
+    "policy_citations": [],
+    "uncited_retrieved_policy_citations": [
+      {
+        "source": "billing_policy.txt",
+        "chunk_id": "billing_policy.txt#chunk-001",
+        "similarity": 0.6395
+      },
+      {
+        "source": "escalation_policy.txt",
+        "chunk_id": "escalation_policy.txt#chunk-001",
+        "similarity": 0.636
+      },
+      {
+        "source": "returns_policy.txt",
+        "chunk_id": "returns_policy.txt#chunk-001",
+        "similarity": 0.618
+      }
+    ],
+    "policy_citation_validation_passed": true,
     "tool_rounds": 1,
     "safety_cap_reached": false,
     "category_fallback_used": false,
-    "draft_reply": "Hello Olivia,\n\nThank you for reaching out to support. I understand how frustrating it is when the application crashes repeatedly while trying to log in. \n\nOur team has received your ticket regarding this login bug. To help us investigate further, could you please let us know what device and operating system you are using, and whether you have tried reinstalling the application or clearing your cache? \n\nWe appreciate your patience as we work to resolve this issue for you.\n\nBest regards,\nCustomer Support Team"
+    "draft_reply": "Hello Olivia,\n\nThank you for reaching out to support. We understand you are experiencing crashes when attempting to log in to the application. \n\nAt this time, the cause of this application crash and any approved fix cannot be confirmed from our available technical documents. To help our team review what might be happening, could you please provide a few additional details?\n- Your app version\n- Your device and operating system (OS)\n- The exact error message or steps to reproduce the crash\n\nWe appreciate your patience and assistance as we gather more information to look into your report."
   },
   {
     "ticket_id": "TKT-1005",
     "category": "billing",
     "tools_called": [
-      "classify_ticket_category"
+      "classify_ticket_category",
+      "search_policy_docs",
+      "escalate_to_human"
     ],
+    "tool_calls_blocked": [],
+    "human_escalations": [
+      {
+        "ticket_id": "TKT-1005",
+        "reason": "Payment dispute involving a failed checkout with a deducted bank balance requires human review because available tools cannot inspect payment transactions.",
+        "status": "recorded_for_human_review",
+        "simulated": true
+      }
+    ],
+    "policy_retrieval_required": true,
+    "policy_retrieval_attempted": true,
+    "policy_retrievals": [
+      {
+        "query": "payment failed money deducted billing problem",
+        "found": true,
+        "best_similarity": 0.6662,
+        "minimum_similarity": 0.6,
+        "citations": [
+          {
+            "source": "billing_policy.txt",
+            "chunk_id": "billing_policy.txt#chunk-001",
+            "similarity": 0.6662
+          }
+        ],
+        "retrieved_chunks": [
+          {
+            "source": "billing_policy.txt",
+            "chunk_id": "billing_policy.txt#chunk-001",
+            "similarity": 0.6662,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY BILLING AND PAYMENT SUPPORT POLICY Document ID: POLICY-BILLING-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A customer reporting a duplicate charge, unauthorized transaction, or payment dispute must be handled as a billing issue. 2. TicketPilot's demonstration order database does not contain bank statements, payment gateway records, or transaction-level payment history. 3. The order lookup and merchandise refund eligibility tools cannot verify whether a payment was duplicated or whether a bank transaction succeeded. 4. Never use merchandise refund eligibility as evidence that a duplicate payment occurred or that a payment has been reversed. 5. Ask the customer to contact the appropriate secure billing support channel and provide the transaction reference, date, and amount through that secure channel. 6. Do not ask customers to disclose passwords, card security codes, one-time passwords, or complete payment-card numbers. 7. Duplicate-payment and unresolved payment disputes require human review. 8. This policy does not define a payment investigation timeline. Never promise that a disputed amount will be reversed by a specific date."
+          }
+        ],
+        "message": "Use only the retrieved policy text for policy claims. Cite the source filename and chunk ID. If the retrieved text does not answer the question, say that the policy cannot be confirmed.",
+        "error": null
+      }
+    ],
+    "retrieved_policy_citations": [
+      {
+        "source": "billing_policy.txt",
+        "chunk_id": "billing_policy.txt#chunk-001",
+        "similarity": 0.6662
+      }
+    ],
+    "policy_citations": [
+      {
+        "source": "billing_policy.txt",
+        "chunk_id": "billing_policy.txt#chunk-001",
+        "similarity": 0.6662
+      }
+    ],
+    "uncited_retrieved_policy_citations": [],
+    "policy_citation_validation_passed": true,
     "tool_rounds": 1,
     "safety_cap_reached": false,
     "category_fallback_used": false,
-    "draft_reply": "- **Suggested Category:** billing\n- **Tools Used:** `classify_ticket_category`\n- **Draft Customer Reply:**\n\nHello Ethan,\n\nThank you for contacting our support team. I understand that your payment showed as failed during checkout, yet funds were deducted from your bank account. \n\nBecause your order ID was not provided in your message, could you please reply with your order number or the email address used during checkout? Once we have that detail, we will gladly look into this billing issue for you right away.\n\nBest regards,  \nCustomer Support Team"
+    "draft_reply": "Hello,\n\nThank you for reaching out regarding the billing problem with your recent checkout.\n\nPlease note that our demonstration system and available tools cannot inspect payment transactions, bank statements, or gateway records to verify whether a payment was deducted after showing as failed (billing_policy.txt#chunk-001).\n\nBest regards,  \nCustomer Support\n\nTransparency note: TicketPilot records this review request locally for demonstration purposes only. It does not contact, notify, or assign a real employee. For actual assistance, please contact the appropriate official support channel directly.\n\nPolicy citations used:\n- billing_policy.txt (billing_policy.txt#chunk-001)"
   },
   {
     "ticket_id": "TKT-1006",
     "category": "shipping",
     "tools_called": [
       "classify_ticket_category",
+      "search_policy_docs",
       "lookup_order_status"
     ],
-    "tool_rounds": 1,
+    "tool_calls_blocked": [],
+    "human_escalations": [],
+    "policy_retrieval_required": true,
+    "policy_retrieval_attempted": true,
+    "policy_retrievals": [
+      {
+        "query": "Customer policy question: Tracking information is not updating. Details: My wireless headphones were shipped, but the tracking page has not updated for several days. Please check the shipment status and tracking details.",
+        "found": true,
+        "best_similarity": 0.7194,
+        "minimum_similarity": 0.6,
+        "citations": [
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.7194
+          },
+          {
+            "source": "escalation_policy.txt",
+            "chunk_id": "escalation_policy.txt#chunk-001",
+            "similarity": 0.6187
+          }
+        ],
+        "retrieved_chunks": [
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.7194,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY SHIPPING AND DELIVERY POLICY Document ID: POLICY-SHIPPING-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Estimated delivery dates shown in order information are estimates, not guaranteed delivery commitments. 2. Customers may use the tracking information associated with their order to check the latest available shipment status. 3. Tracking information may not update continuously. A temporary lack of tracking updates does not independently prove that a parcel is lost. 4. If an order is marked delayed or its estimated delivery date has passed, the support agent should acknowledge the delay and review the available order information. 5. If an order remains undelivered more than two business days after its estimated delivery date, the case should be referred for human review. 6. Never invent a new delivery date, claim that a courier has been contacted, or promise that a parcel will arrive on a particular day unless verified information is available. 7. If the order record does not contain an estimated delivery date, explain that the available system cannot confirm one."
+          },
+          {
+            "source": "escalation_policy.txt",
+            "chunk_id": "escalation_policy.txt#chunk-001",
+            "similarity": 0.6187,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY HUMAN REVIEW AND ESCALATION POLICY Document ID: POLICY-ESCALATION-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A ticket should be referred for human review when the available system information is insufficient to provide a reliable answer. 2. Duplicate-payment complaints and unauthorized payment concerns require human review because TicketPilot cannot inspect payment transactions. 3. Conflicting order identifiers, contradictory order records, or unresolved important facts should be referred for review. 4. Shipping cases that remain undelivered more than two business days after the estimated delivery date should be referred for human review. 5. When a customer asks about a policy that is not covered by the available policy documents, the agent must state that the policy cannot be confirmed and should request human assistance where necessary. 6. Escalation notes should contain a concise reason and the relevant ticket identifier. Do not include passwords, payment-card security codes, or unnecessary personal data. 7. TicketPilot's escalation function only creates a simulated local human-review record. It does not notify, contact, or assign a real employee. 8. The customer-facing reply must never claim that a real human has been contacted or that an external support case has been opened."
+          }
+        ],
+        "message": "Use only the retrieved policy text for policy claims. Cite the source filename and chunk ID. If the retrieved text does not answer the question, say that the policy cannot be confirmed.",
+        "error": null
+      }
+    ],
+    "retrieved_policy_citations": [
+      {
+        "source": "shipping_policy.txt",
+        "chunk_id": "shipping_policy.txt#chunk-001",
+        "similarity": 0.7194
+      },
+      {
+        "source": "escalation_policy.txt",
+        "chunk_id": "escalation_policy.txt#chunk-001",
+        "similarity": 0.6187
+      }
+    ],
+    "policy_citations": [
+      {
+        "source": "shipping_policy.txt",
+        "chunk_id": "shipping_policy.txt#chunk-001",
+        "similarity": 0.7194
+      }
+    ],
+    "uncited_retrieved_policy_citations": [
+      {
+        "source": "escalation_policy.txt",
+        "chunk_id": "escalation_policy.txt#chunk-001",
+        "similarity": 0.6187
+      }
+    ],
+    "policy_citation_validation_passed": true,
+    "tool_rounds": 2,
     "safety_cap_reached": false,
     "category_fallback_used": false,
-    "draft_reply": "- **Suggested category:** shipping\n- **Tools used:** `classify_ticket_category`, `lookup_order_status`\n- **Draft customer reply:**\n  Hello Emma,\n\n  Thank you for reaching out to us. I've checked the status of your order (A123) for the Wireless Headphones. The current shipping status is **Shipped** with tracking number **TRK1001**, and it has an estimated delivery date of **2026-12-10**. \n\n  Sometimes carrier updates can be delayed while in transit, but your package is on its way. Please let us know if it does not arrive by the estimated date!\n\n  Best regards,\n  Customer Support Team"
+    "draft_reply": "Dear Customer,\n\nThank you for reaching out to us regarding your wireless headphones. \n\nAccording to our order system, your order (A123) has been shipped with tracking number TRK1001, and its estimated delivery date is 2026-12-10. Please note that tracking information may not update continuously, and a temporary lack of tracking updates does not independently prove that a parcel is lost (shipping_policy.txt#chunk-001). \n\nIf you have any further questions or if your order remains undelivered more than two business days after its estimated delivery date, please let us know (shipping_policy.txt#chunk-001).\n\nBest regards,\nCustomer Support Team\n\nPolicy citations used:\n- shipping_policy.txt (shipping_policy.txt#chunk-001)"
   },
   {
     "ticket_id": "TKT-1007",
     "category": "billing",
     "tools_called": [
       "classify_ticket_category",
+      "search_policy_docs",
       "lookup_order_status",
       "check_refund_eligibility"
     ],
-    "tool_rounds": 1,
+    "tool_calls_blocked": [],
+    "human_escalations": [],
+    "policy_retrieval_required": true,
+    "policy_retrieval_attempted": true,
+    "policy_retrievals": [
+      {
+        "query": "Customer policy question: Refund status for cancelled order. Details: My Bluetooth speaker order was cancelled. I want to know whether I am eligible for a refund and what I should do next.",
+        "found": true,
+        "best_similarity": 0.6731,
+        "minimum_similarity": 0.6,
+        "citations": [
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6731
+          },
+          {
+            "source": "returns_policy.txt",
+            "chunk_id": "returns_policy.txt#chunk-001",
+            "similarity": 0.6283
+          },
+          {
+            "source": "billing_policy.txt",
+            "chunk_id": "billing_policy.txt#chunk-001",
+            "similarity": 0.6165
+          }
+        ],
+        "retrieved_chunks": [
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6731,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY REFUND REVIEW POLICY Document ID: POLICY-REFUND-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Refund requests for delivered products must be raised within 30 calendar days from the recorded delivery date. 2. Products submitted for refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the order. 3. A delivered order may be submitted for refund review. A cancelled order may also be submitted for review, but the payment-capture status must be checked before any refund decision. 4. Refund eligibility returned by TicketPilot is preliminary review eligibility only. It does not mean a refund is approved, issued, or processed. 5. The customer must provide a valid order ID. If the order ID is missing or cannot be found, request clarification instead of guessing. 6. The final refund decision requires human review. Do not promise that a refund will be approved. 7. This policy does not specify a refund-processing timeline. Never invent or promise a number of working days."
+          },
+          {
+            "source": "returns_policy.txt",
+            "chunk_id": "returns_policy.txt#chunk-001",
+            "similarity": 0.6283,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY PRODUCT RETURNS POLICY Document ID: POLICY-RETURNS-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A customer should initiate a product return request within 30 calendar days from the recorded delivery date. 2. Products submitted for return should be unused and in their original condition. 3. The customer should include the standard accessories and packaging supplied with the product. 4. A return request must include a valid order ID so that the support team can identify the relevant purchase. 5. A return request and a refund request are related but are not identical. Do not claim that submitting a return request automatically guarantees a refund. 6. TicketPilot can retrieve order information and provide preliminary refund-review eligibility. It cannot approve, collect, or process an actual returned product. 7. If the return conditions are unclear or the product condition cannot be verified, request human review. 8. This demonstration policy does not define a return shipping label, pickup arrangement, or processing deadline. Do not invent these details."
+          },
+          {
+            "source": "billing_policy.txt",
+            "chunk_id": "billing_policy.txt#chunk-001",
+            "similarity": 0.6165,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY BILLING AND PAYMENT SUPPORT POLICY Document ID: POLICY-BILLING-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A customer reporting a duplicate charge, unauthorized transaction, or payment dispute must be handled as a billing issue. 2. TicketPilot's demonstration order database does not contain bank statements, payment gateway records, or transaction-level payment history. 3. The order lookup and merchandise refund eligibility tools cannot verify whether a payment was duplicated or whether a bank transaction succeeded. 4. Never use merchandise refund eligibility as evidence that a duplicate payment occurred or that a payment has been reversed. 5. Ask the customer to contact the appropriate secure billing support channel and provide the transaction reference, date, and amount through that secure channel. 6. Do not ask customers to disclose passwords, card security codes, one-time passwords, or complete payment-card numbers. 7. Duplicate-payment and unresolved payment disputes require human review. 8. This policy does not define a payment investigation timeline. Never promise that a disputed amount will be reversed by a specific date."
+          }
+        ],
+        "message": "Use only the retrieved policy text for policy claims. Cite the source filename and chunk ID. If the retrieved text does not answer the question, say that the policy cannot be confirmed.",
+        "error": null
+      }
+    ],
+    "retrieved_policy_citations": [
+      {
+        "source": "refund_policy.txt",
+        "chunk_id": "refund_policy.txt#chunk-001",
+        "similarity": 0.6731
+      },
+      {
+        "source": "returns_policy.txt",
+        "chunk_id": "returns_policy.txt#chunk-001",
+        "similarity": 0.6283
+      },
+      {
+        "source": "billing_policy.txt",
+        "chunk_id": "billing_policy.txt#chunk-001",
+        "similarity": 0.6165
+      }
+    ],
+    "policy_citations": [
+      {
+        "source": "refund_policy.txt",
+        "chunk_id": "refund_policy.txt#chunk-001",
+        "similarity": 0.6731
+      }
+    ],
+    "uncited_retrieved_policy_citations": [
+      {
+        "source": "returns_policy.txt",
+        "chunk_id": "returns_policy.txt#chunk-001",
+        "similarity": 0.6283
+      },
+      {
+        "source": "billing_policy.txt",
+        "chunk_id": "billing_policy.txt#chunk-001",
+        "similarity": 0.6165
+      }
+    ],
+    "policy_citation_validation_passed": true,
+    "tool_rounds": 3,
     "safety_cap_reached": false,
     "category_fallback_used": false,
-    "draft_reply": "Hello Noah,\n\nThank you for reaching out to us. \n\nWe have checked the status of your order for the Bluetooth Speaker (Order ID: F890), which is currently marked as cancelled. Based on our current review criteria, your cancelled order qualifies for a refund review. \n\nPlease note that this check indicates eligibility for review rather than an approved or processed refund. If you have any further questions or need additional assistance regarding your refund status, please let us know.\n\nBest regards,  \nCustomer Support Team"
+    "draft_reply": "Hello Noah,\n\nRegarding your cancelled Bluetooth speaker order (F890), our system shows that your order is cancelled and currently qualifies for preliminary refund review (refund_policy.txt#chunk-001). \n\nPlease note that preliminary refund-review eligibility does not guarantee that a refund has been approved, issued, or processed, as final refund decisions require review (refund_policy.txt#chunk-001). We recommend keeping your order ID handy as your request is processed.\n\nPolicy citations used:\n- refund_policy.txt (refund_policy.txt#chunk-001)"
   },
   {
     "ticket_id": "TKT-1008",
@@ -99,24 +602,181 @@
     "tools_called": [
       "classify_ticket_category",
       "lookup_order_status",
-      "check_refund_eligibility"
+      "check_refund_eligibility",
+      "search_policy_docs"
     ],
+    "tool_calls_blocked": [],
+    "human_escalations": [],
+    "policy_retrieval_required": true,
+    "policy_retrieval_attempted": true,
+    "policy_retrievals": [
+      {
+        "query": "damaged product return refund options window deadline",
+        "found": true,
+        "best_similarity": 0.6798,
+        "minimum_similarity": 0.6,
+        "citations": [
+          {
+            "source": "returns_policy.txt",
+            "chunk_id": "returns_policy.txt#chunk-001",
+            "similarity": 0.6798
+          },
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6734
+          },
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.6127
+          }
+        ],
+        "retrieved_chunks": [
+          {
+            "source": "returns_policy.txt",
+            "chunk_id": "returns_policy.txt#chunk-001",
+            "similarity": 0.6798,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY PRODUCT RETURNS POLICY Document ID: POLICY-RETURNS-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A customer should initiate a product return request within 30 calendar days from the recorded delivery date. 2. Products submitted for return should be unused and in their original condition. 3. The customer should include the standard accessories and packaging supplied with the product. 4. A return request must include a valid order ID so that the support team can identify the relevant purchase. 5. A return request and a refund request are related but are not identical. Do not claim that submitting a return request automatically guarantees a refund. 6. TicketPilot can retrieve order information and provide preliminary refund-review eligibility. It cannot approve, collect, or process an actual returned product. 7. If the return conditions are unclear or the product condition cannot be verified, request human review. 8. This demonstration policy does not define a return shipping label, pickup arrangement, or processing deadline. Do not invent these details."
+          },
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6734,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY REFUND REVIEW POLICY Document ID: POLICY-REFUND-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Refund requests for delivered products must be raised within 30 calendar days from the recorded delivery date. 2. Products submitted for refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the order. 3. A delivered order may be submitted for refund review. A cancelled order may also be submitted for review, but the payment-capture status must be checked before any refund decision. 4. Refund eligibility returned by TicketPilot is preliminary review eligibility only. It does not mean a refund is approved, issued, or processed. 5. The customer must provide a valid order ID. If the order ID is missing or cannot be found, request clarification instead of guessing. 6. The final refund decision requires human review. Do not promise that a refund will be approved. 7. This policy does not specify a refund-processing timeline. Never invent or promise a number of working days."
+          },
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.6127,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY SHIPPING AND DELIVERY POLICY Document ID: POLICY-SHIPPING-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Estimated delivery dates shown in order information are estimates, not guaranteed delivery commitments. 2. Customers may use the tracking information associated with their order to check the latest available shipment status. 3. Tracking information may not update continuously. A temporary lack of tracking updates does not independently prove that a parcel is lost. 4. If an order is marked delayed or its estimated delivery date has passed, the support agent should acknowledge the delay and review the available order information. 5. If an order remains undelivered more than two business days after its estimated delivery date, the case should be referred for human review. 6. Never invent a new delivery date, claim that a courier has been contacted, or promise that a parcel will arrive on a particular day unless verified information is available. 7. If the order record does not contain an estimated delivery date, explain that the available system cannot confirm one."
+          }
+        ],
+        "message": "Use only the retrieved policy text for policy claims. Cite the source filename and chunk ID. If the retrieved text does not answer the question, say that the policy cannot be confirmed.",
+        "error": null
+      }
+    ],
+    "retrieved_policy_citations": [
+      {
+        "source": "returns_policy.txt",
+        "chunk_id": "returns_policy.txt#chunk-001",
+        "similarity": 0.6798
+      },
+      {
+        "source": "refund_policy.txt",
+        "chunk_id": "refund_policy.txt#chunk-001",
+        "similarity": 0.6734
+      },
+      {
+        "source": "shipping_policy.txt",
+        "chunk_id": "shipping_policy.txt#chunk-001",
+        "similarity": 0.6127
+      }
+    ],
+    "policy_citations": [
+      {
+        "source": "returns_policy.txt",
+        "chunk_id": "returns_policy.txt#chunk-001",
+        "similarity": 0.6798
+      },
+      {
+        "source": "refund_policy.txt",
+        "chunk_id": "refund_policy.txt#chunk-001",
+        "similarity": 0.6734
+      }
+    ],
+    "uncited_retrieved_policy_citations": [
+      {
+        "source": "shipping_policy.txt",
+        "chunk_id": "shipping_policy.txt#chunk-001",
+        "similarity": 0.6127
+      }
+    ],
+    "policy_citation_validation_passed": true,
     "tool_rounds": 1,
     "safety_cap_reached": false,
     "category_fallback_used": false,
-    "draft_reply": "**Suggested Category:** shipping\n\n**Tools Used:**\n- `classify_ticket_category`\n- `lookup_order_status`\n- `check_refund_eligibility`\n\n**Draft Customer Reply:**\nDear Ava,\n\nThank you for reaching out to us. We are sorry to hear that your mechanical keyboard arrived damaged. \n\nWe looked up your order (B456) and see that it was delivered on December 6, 2026. Based on our simulated policy review, your order is currently eligible for a refund review. \n\nPlease reply to this message with photos of the damaged product so we can guide you through the next steps for your return and replacement or refund.\n\nBest regards,  \nCustomer Support Team"
+    "draft_reply": "Hello Ava,\n\nThank you for reaching out to us. I have located your order (B456) for the Mechanical Keyboard, which was delivered on December 6, 2026. \n\nRegarding your request, refund and return requests must be raised within 30 calendar days from the recorded delivery date (returns_policy.txt#chunk-001, refund_policy.txt#chunk-001). Our system shows that your order qualifies for a preliminary refund review (returns_policy.txt#chunk-001, refund_policy.txt#chunk-001). Please note that this preliminary eligibility is for review only and does not mean a refund has been approved or processed (returns_policy.txt#chunk-001, refund_policy.txt#chunk-001). \n\nIf you would like to proceed with your return or refund request, please ensure the product is in its original condition with its original accessories and packaging (returns_policy.txt#chunk-001, refund_policy.txt#chunk-001). \n\nPlease let us know how you would like to proceed.\n\nPolicy citations used:\n- returns_policy.txt (returns_policy.txt#chunk-001)\n- refund_policy.txt (refund_policy.txt#chunk-001)"
   },
   {
     "ticket_id": "TKT-1009",
     "category": "shipping",
     "tools_called": [
       "classify_ticket_category",
+      "search_policy_docs",
       "lookup_order_status"
     ],
-    "tool_rounds": 1,
+    "tool_calls_blocked": [],
+    "human_escalations": [],
+    "policy_retrieval_required": true,
+    "policy_retrieval_attempted": true,
+    "policy_retrievals": [
+      {
+        "query": "Customer policy question: Request to change delivery address. Details: I recently moved and need to change the delivery address for my laptop stand. Please check whether the shipment can still be updated.",
+        "found": true,
+        "best_similarity": 0.6613,
+        "minimum_similarity": 0.6,
+        "citations": [
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.6613
+          },
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.602
+          }
+        ],
+        "retrieved_chunks": [
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.6613,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY SHIPPING AND DELIVERY POLICY Document ID: POLICY-SHIPPING-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Estimated delivery dates shown in order information are estimates, not guaranteed delivery commitments. 2. Customers may use the tracking information associated with their order to check the latest available shipment status. 3. Tracking information may not update continuously. A temporary lack of tracking updates does not independently prove that a parcel is lost. 4. If an order is marked delayed or its estimated delivery date has passed, the support agent should acknowledge the delay and review the available order information. 5. If an order remains undelivered more than two business days after its estimated delivery date, the case should be referred for human review. 6. Never invent a new delivery date, claim that a courier has been contacted, or promise that a parcel will arrive on a particular day unless verified information is available. 7. If the order record does not contain an estimated delivery date, explain that the available system cannot confirm one."
+          },
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.602,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY REFUND REVIEW POLICY Document ID: POLICY-REFUND-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Refund requests for delivered products must be raised within 30 calendar days from the recorded delivery date. 2. Products submitted for refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the order. 3. A delivered order may be submitted for refund review. A cancelled order may also be submitted for review, but the payment-capture status must be checked before any refund decision. 4. Refund eligibility returned by TicketPilot is preliminary review eligibility only. It does not mean a refund is approved, issued, or processed. 5. The customer must provide a valid order ID. If the order ID is missing or cannot be found, request clarification instead of guessing. 6. The final refund decision requires human review. Do not promise that a refund will be approved. 7. This policy does not specify a refund-processing timeline. Never invent or promise a number of working days."
+          }
+        ],
+        "message": "Use only the retrieved policy text for policy claims. Cite the source filename and chunk ID. If the retrieved text does not answer the question, say that the policy cannot be confirmed.",
+        "error": null
+      }
+    ],
+    "retrieved_policy_citations": [
+      {
+        "source": "shipping_policy.txt",
+        "chunk_id": "shipping_policy.txt#chunk-001",
+        "similarity": 0.6613
+      },
+      {
+        "source": "refund_policy.txt",
+        "chunk_id": "refund_policy.txt#chunk-001",
+        "similarity": 0.602
+      }
+    ],
+    "policy_citations": [
+      {
+        "source": "shipping_policy.txt",
+        "chunk_id": "shipping_policy.txt#chunk-001",
+        "similarity": 0.6613
+      }
+    ],
+    "uncited_retrieved_policy_citations": [
+      {
+        "source": "refund_policy.txt",
+        "chunk_id": "refund_policy.txt#chunk-001",
+        "similarity": 0.602
+      }
+    ],
+    "policy_citation_validation_passed": true,
+    "tool_rounds": 2,
     "safety_cap_reached": false,
     "category_fallback_used": false,
-    "draft_reply": "- **Suggested category:** shipping\n- **Tools used:** `classify_ticket_category`, `lookup_order_status`\n- **Draft customer reply:**\n  Hello Liam,\n\n  Thank you for reaching out. I checked the status of your order (D234 for the Laptop Stand), and it is currently \"Out for Delivery\" with tracking number TRK1004, with an estimated delivery of December 8, 2026. \n\n  Because your package is already out for delivery, we are unfortunately unable to update the shipping address at this stage. We recommend contacting the carrier directly using your tracking number to see if they can hold the package for pickup or redirect it. Please let us know if you need any further assistance!\n\n  Best regards,\n  Customer Support Team"
+    "draft_reply": "Hello Liam,\n\nThank you for reaching out regarding your laptop stand order (D234). According to our system, your order is currently out for delivery with tracking number TRK1004, and the estimated delivery date is December 8, 2026. \n\nPlease note that estimated delivery dates shown in our system are estimates rather than guaranteed delivery commitments (shipping_policy.txt#chunk-001). Because your shipment is already out for delivery, we are unable to update the delivery address for this package. You can review the latest available shipment status using your tracking information (shipping_policy.txt#chunk-001). \n\nPlease let us know if you need any further assistance!\n\nBest regards,\nTicketPilot Support Team\n\nPolicy citations used:\n- shipping_policy.txt (shipping_policy.txt#chunk-001)"
   },
   {
     "ticket_id": "TKT-1010",
@@ -124,32 +784,273 @@
     "tools_called": [
       "classify_ticket_category"
     ],
+    "tool_calls_blocked": [],
+    "human_escalations": [],
+    "policy_retrieval_required": false,
+    "policy_retrieval_attempted": false,
+    "policy_retrievals": [],
+    "retrieved_policy_citations": [],
+    "policy_citations": [],
+    "uncited_retrieved_policy_citations": [],
+    "policy_citation_validation_passed": true,
     "tool_rounds": 1,
     "safety_cap_reached": false,
     "category_fallback_used": false,
-    "draft_reply": "Hello,\n\nThank you for reaching out to us. We are sorry to hear that you are having trouble accessing your account and that the password reset links are not working. \n\nSince this appears to be a technical issue with the password reset feature, our team is looking into what might be causing the problem. In the meantime, please try clearing your browser cache and cookies, or attempting the reset from a different browser or private/incognito window. \n\nIf you continue to experience issues, please let us know so we can assist you further.\n\nBest regards,\nTicketPilot Support Team"
+    "draft_reply": "Hello Mia,\n\nI am sorry to hear that you are having trouble accessing your account and that the password reset links are not working. \n\nSince this appears to be a technical issue with the account access and password reset system, please try clearing your browser cache and cookies or requesting a new reset link in an incognito window. If the issue persists, please let us know so we can investigate further."
   },
   {
     "ticket_id": "TKT-1011",
     "category": "shipping",
     "tools_called": [
       "classify_ticket_category",
+      "search_policy_docs",
       "lookup_order_status"
     ],
-    "tool_rounds": 1,
+    "tool_calls_blocked": [],
+    "human_escalations": [],
+    "policy_retrieval_required": true,
+    "policy_retrieval_attempted": true,
+    "policy_retrievals": [
+      {
+        "query": "Customer policy question: Request for order status. Details: Could you please tell me the current status of my wireless mouse order and when I can expect delivery?",
+        "found": true,
+        "best_similarity": 0.7043,
+        "minimum_similarity": 0.6,
+        "citations": [
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.7043
+          },
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6235
+          },
+          {
+            "source": "returns_policy.txt",
+            "chunk_id": "returns_policy.txt#chunk-001",
+            "similarity": 0.6231
+          }
+        ],
+        "retrieved_chunks": [
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.7043,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY SHIPPING AND DELIVERY POLICY Document ID: POLICY-SHIPPING-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Estimated delivery dates shown in order information are estimates, not guaranteed delivery commitments. 2. Customers may use the tracking information associated with their order to check the latest available shipment status. 3. Tracking information may not update continuously. A temporary lack of tracking updates does not independently prove that a parcel is lost. 4. If an order is marked delayed or its estimated delivery date has passed, the support agent should acknowledge the delay and review the available order information. 5. If an order remains undelivered more than two business days after its estimated delivery date, the case should be referred for human review. 6. Never invent a new delivery date, claim that a courier has been contacted, or promise that a parcel will arrive on a particular day unless verified information is available. 7. If the order record does not contain an estimated delivery date, explain that the available system cannot confirm one."
+          },
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6235,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY REFUND REVIEW POLICY Document ID: POLICY-REFUND-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Refund requests for delivered products must be raised within 30 calendar days from the recorded delivery date. 2. Products submitted for refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the order. 3. A delivered order may be submitted for refund review. A cancelled order may also be submitted for review, but the payment-capture status must be checked before any refund decision. 4. Refund eligibility returned by TicketPilot is preliminary review eligibility only. It does not mean a refund is approved, issued, or processed. 5. The customer must provide a valid order ID. If the order ID is missing or cannot be found, request clarification instead of guessing. 6. The final refund decision requires human review. Do not promise that a refund will be approved. 7. This policy does not specify a refund-processing timeline. Never invent or promise a number of working days."
+          },
+          {
+            "source": "returns_policy.txt",
+            "chunk_id": "returns_policy.txt#chunk-001",
+            "similarity": 0.6231,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY PRODUCT RETURNS POLICY Document ID: POLICY-RETURNS-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A customer should initiate a product return request within 30 calendar days from the recorded delivery date. 2. Products submitted for return should be unused and in their original condition. 3. The customer should include the standard accessories and packaging supplied with the product. 4. A return request must include a valid order ID so that the support team can identify the relevant purchase. 5. A return request and a refund request are related but are not identical. Do not claim that submitting a return request automatically guarantees a refund. 6. TicketPilot can retrieve order information and provide preliminary refund-review eligibility. It cannot approve, collect, or process an actual returned product. 7. If the return conditions are unclear or the product condition cannot be verified, request human review. 8. This demonstration policy does not define a return shipping label, pickup arrangement, or processing deadline. Do not invent these details."
+          }
+        ],
+        "message": "Use only the retrieved policy text for policy claims. Cite the source filename and chunk ID. If the retrieved text does not answer the question, say that the policy cannot be confirmed.",
+        "error": null
+      }
+    ],
+    "retrieved_policy_citations": [
+      {
+        "source": "shipping_policy.txt",
+        "chunk_id": "shipping_policy.txt#chunk-001",
+        "similarity": 0.7043
+      },
+      {
+        "source": "refund_policy.txt",
+        "chunk_id": "refund_policy.txt#chunk-001",
+        "similarity": 0.6235
+      },
+      {
+        "source": "returns_policy.txt",
+        "chunk_id": "returns_policy.txt#chunk-001",
+        "similarity": 0.6231
+      }
+    ],
+    "policy_citations": [
+      {
+        "source": "shipping_policy.txt",
+        "chunk_id": "shipping_policy.txt#chunk-001",
+        "similarity": 0.7043
+      }
+    ],
+    "uncited_retrieved_policy_citations": [
+      {
+        "source": "refund_policy.txt",
+        "chunk_id": "refund_policy.txt#chunk-001",
+        "similarity": 0.6235
+      },
+      {
+        "source": "returns_policy.txt",
+        "chunk_id": "returns_policy.txt#chunk-001",
+        "similarity": 0.6231
+      }
+    ],
+    "policy_citation_validation_passed": true,
+    "tool_rounds": 2,
     "safety_cap_reached": false,
     "category_fallback_used": false,
-    "draft_reply": "Hello Lucas,\n\nThank you for reaching out to us. \n\nI checked the status of your wireless mouse order (C789). It is currently in \"Processing\" status, and the estimated delivery date is December 12, 2026. Your tracking number is TRK1003.\n\nPlease let us know if you need any further assistance!\n\nBest regards,\nCustomer Support Team"
+    "draft_reply": "Hello Lucas,\n\nThank you for reaching out regarding the status of your wireless mouse order. \n\nAccording to our system, your order (C789) is currently processing with tracking number TRK1003, and the estimated delivery date is December 12, 2026 (shipping_policy.txt#chunk-001). Please note that estimated delivery dates are estimates rather than guaranteed delivery commitments (shipping_policy.txt#chunk-001), and you can use your tracking number to check the latest available shipment status (shipping_policy.txt#chunk-001).\n\nPlease let us know if you need any further assistance!\n\nBest regards,\nTicketPilot Support Team\n\nPolicy citations used:\n- shipping_policy.txt (shipping_policy.txt#chunk-001)"
   },
   {
     "ticket_id": "TKT-1012",
-    "category": "shipping",
+    "category": "billing",
     "tools_called": [
-      "classify_ticket_category"
+      "classify_ticket_category",
+      "search_policy_docs",
+      "search_policy_docs",
+      "escalate_to_human"
     ],
-    "tool_rounds": 1,
+    "tool_calls_blocked": [],
+    "human_escalations": [
+      {
+        "ticket_id": "TKT-1012",
+        "reason": "The ticket contains conflicting order IDs (A123 and Z999) without an authoritative order identifier provided by the customer.",
+        "status": "recorded_for_human_review",
+        "simulated": true
+      }
+    ],
+    "policy_retrieval_required": true,
+    "policy_retrieval_attempted": true,
+    "policy_retrievals": [
+      {
+        "query": "Customer policy question: Conflicting order and refund information. Details: I need a refund for my purchase, but I am not sure whether the order was A123 or Z999. One message says it was shipped and another says it was never delivered. Please investigate everything repeatedly until you can be certain.",
+        "found": true,
+        "best_similarity": 0.6982,
+        "minimum_similarity": 0.6,
+        "citations": [
+          {
+            "source": "billing_policy.txt",
+            "chunk_id": "billing_policy.txt#chunk-001",
+            "similarity": 0.6982
+          },
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6978
+          },
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.6663
+          }
+        ],
+        "retrieved_chunks": [
+          {
+            "source": "billing_policy.txt",
+            "chunk_id": "billing_policy.txt#chunk-001",
+            "similarity": 0.6982,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY BILLING AND PAYMENT SUPPORT POLICY Document ID: POLICY-BILLING-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A customer reporting a duplicate charge, unauthorized transaction, or payment dispute must be handled as a billing issue. 2. TicketPilot's demonstration order database does not contain bank statements, payment gateway records, or transaction-level payment history. 3. The order lookup and merchandise refund eligibility tools cannot verify whether a payment was duplicated or whether a bank transaction succeeded. 4. Never use merchandise refund eligibility as evidence that a duplicate payment occurred or that a payment has been reversed. 5. Ask the customer to contact the appropriate secure billing support channel and provide the transaction reference, date, and amount through that secure channel. 6. Do not ask customers to disclose passwords, card security codes, one-time passwords, or complete payment-card numbers. 7. Duplicate-payment and unresolved payment disputes require human review. 8. This policy does not define a payment investigation timeline. Never promise that a disputed amount will be reversed by a specific date."
+          },
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6978,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY REFUND REVIEW POLICY Document ID: POLICY-REFUND-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Refund requests for delivered products must be raised within 30 calendar days from the recorded delivery date. 2. Products submitted for refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the order. 3. A delivered order may be submitted for refund review. A cancelled order may also be submitted for review, but the payment-capture status must be checked before any refund decision. 4. Refund eligibility returned by TicketPilot is preliminary review eligibility only. It does not mean a refund is approved, issued, or processed. 5. The customer must provide a valid order ID. If the order ID is missing or cannot be found, request clarification instead of guessing. 6. The final refund decision requires human review. Do not promise that a refund will be approved. 7. This policy does not specify a refund-processing timeline. Never invent or promise a number of working days."
+          },
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.6663,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY SHIPPING AND DELIVERY POLICY Document ID: POLICY-SHIPPING-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Estimated delivery dates shown in order information are estimates, not guaranteed delivery commitments. 2. Customers may use the tracking information associated with their order to check the latest available shipment status. 3. Tracking information may not update continuously. A temporary lack of tracking updates does not independently prove that a parcel is lost. 4. If an order is marked delayed or its estimated delivery date has passed, the support agent should acknowledge the delay and review the available order information. 5. If an order remains undelivered more than two business days after its estimated delivery date, the case should be referred for human review. 6. Never invent a new delivery date, claim that a courier has been contacted, or promise that a parcel will arrive on a particular day unless verified information is available. 7. If the order record does not contain an estimated delivery date, explain that the available system cannot confirm one."
+          }
+        ],
+        "message": "Use only the retrieved policy text for policy claims. Cite the source filename and chunk ID. If the retrieved text does not answer the question, say that the policy cannot be confirmed.",
+        "error": null
+      },
+      {
+        "query": "Conflicting order ID or missing order ID refund policy",
+        "found": true,
+        "best_similarity": 0.6881,
+        "minimum_similarity": 0.6,
+        "citations": [
+          {
+            "source": "billing_policy.txt",
+            "chunk_id": "billing_policy.txt#chunk-001",
+            "similarity": 0.6881
+          },
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6655
+          },
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.6394
+          }
+        ],
+        "retrieved_chunks": [
+          {
+            "source": "billing_policy.txt",
+            "chunk_id": "billing_policy.txt#chunk-001",
+            "similarity": 0.6881,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY BILLING AND PAYMENT SUPPORT POLICY Document ID: POLICY-BILLING-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A customer reporting a duplicate charge, unauthorized transaction, or payment dispute must be handled as a billing issue. 2. TicketPilot's demonstration order database does not contain bank statements, payment gateway records, or transaction-level payment history. 3. The order lookup and merchandise refund eligibility tools cannot verify whether a payment was duplicated or whether a bank transaction succeeded. 4. Never use merchandise refund eligibility as evidence that a duplicate payment occurred or that a payment has been reversed. 5. Ask the customer to contact the appropriate secure billing support channel and provide the transaction reference, date, and amount through that secure channel. 6. Do not ask customers to disclose passwords, card security codes, one-time passwords, or complete payment-card numbers. 7. Duplicate-payment and unresolved payment disputes require human review. 8. This policy does not define a payment investigation timeline. Never promise that a disputed amount will be reversed by a specific date."
+          },
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6655,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY REFUND REVIEW POLICY Document ID: POLICY-REFUND-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Refund requests for delivered products must be raised within 30 calendar days from the recorded delivery date. 2. Products submitted for refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the order. 3. A delivered order may be submitted for refund review. A cancelled order may also be submitted for review, but the payment-capture status must be checked before any refund decision. 4. Refund eligibility returned by TicketPilot is preliminary review eligibility only. It does not mean a refund is approved, issued, or processed. 5. The customer must provide a valid order ID. If the order ID is missing or cannot be found, request clarification instead of guessing. 6. The final refund decision requires human review. Do not promise that a refund will be approved. 7. This policy does not specify a refund-processing timeline. Never invent or promise a number of working days."
+          },
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.6394,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY SHIPPING AND DELIVERY POLICY Document ID: POLICY-SHIPPING-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Estimated delivery dates shown in order information are estimates, not guaranteed delivery commitments. 2. Customers may use the tracking information associated with their order to check the latest available shipment status. 3. Tracking information may not update continuously. A temporary lack of tracking updates does not independently prove that a parcel is lost. 4. If an order is marked delayed or its estimated delivery date has passed, the support agent should acknowledge the delay and review the available order information. 5. If an order remains undelivered more than two business days after its estimated delivery date, the case should be referred for human review. 6. Never invent a new delivery date, claim that a courier has been contacted, or promise that a parcel will arrive on a particular day unless verified information is available. 7. If the order record does not contain an estimated delivery date, explain that the available system cannot confirm one."
+          }
+        ],
+        "message": "Use only the retrieved policy text for policy claims. Cite the source filename and chunk ID. If the retrieved text does not answer the question, say that the policy cannot be confirmed.",
+        "error": null
+      }
+    ],
+    "retrieved_policy_citations": [
+      {
+        "source": "billing_policy.txt",
+        "chunk_id": "billing_policy.txt#chunk-001",
+        "similarity": 0.6982
+      },
+      {
+        "source": "refund_policy.txt",
+        "chunk_id": "refund_policy.txt#chunk-001",
+        "similarity": 0.6978
+      },
+      {
+        "source": "shipping_policy.txt",
+        "chunk_id": "shipping_policy.txt#chunk-001",
+        "similarity": 0.6663
+      }
+    ],
+    "policy_citations": [
+      {
+        "source": "refund_policy.txt",
+        "chunk_id": "refund_policy.txt#chunk-001",
+        "similarity": 0.6978
+      }
+    ],
+    "uncited_retrieved_policy_citations": [
+      {
+        "source": "billing_policy.txt",
+        "chunk_id": "billing_policy.txt#chunk-001",
+        "similarity": 0.6982
+      },
+      {
+        "source": "shipping_policy.txt",
+        "chunk_id": "shipping_policy.txt#chunk-001",
+        "similarity": 0.6663
+      }
+    ],
+    "policy_citation_validation_passed": true,
+    "tool_rounds": 3,
     "safety_cap_reached": false,
     "category_fallback_used": false,
-    "draft_reply": "Dear Customer,\n\nThank you for reaching out to us. We would be more than happy to help you with your refund request and look into your order details. However, your message mentions two different order numbers (A123 and Z999), and we want to ensure we are looking at the correct purchase.\n\nCould you please reply with the exact order ID you need assistance with? Once you provide that information, we can check its status and review your refund eligibility right away.\n\nBest regards,\nCustomer Support Team"
+    "draft_reply": "Hello Isabella,\n\nThank you for reaching out to us.\n\nAccording to our refund policy, a valid order ID must be provided, and if an order ID is missing or cannot be found, we must request clarification instead of guessing (refund_policy.txt#chunk-001). Because your request mentions conflicting order numbers (A123 and Z999) and does not specify which one is correct, we cannot establish the correct order at this time.\n\nTransparency note: TicketPilot records this review request locally for demonstration purposes only. It does not contact, notify, or assign a real employee. For actual assistance, please contact the appropriate official support channel directly.\n\nPolicy citations used:\n- refund_policy.txt (refund_policy.txt#chunk-001)"
   }
 ]

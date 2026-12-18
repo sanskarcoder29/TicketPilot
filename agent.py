@@ -3,7 +3,7 @@
 TicketPilot - Multi-Tool Support Ticket Triage Agent
 
 Features:
-- Four application-defined Python tools, including human escalation.
+- Five application-defined Python tools, including human escalation and policy retrieval.
 - Manual multi-round Gemini function calling.
 - Five-round safety cap.
 - Bounded retries for transient API errors.
@@ -108,6 +108,10 @@ AVAILABLE TOOLS:
    Records a simulated human-review request in the ticket result.
    It does not contact or notify a real person.
 
+5. search_policy_docs(query, top_k=3)
+   Searches fictional TicketPilot policy documents and returns the relevant
+   source text, source filename, chunk ID, and similarity score.
+
 MANDATORY INSTRUCTIONS:
 
 1. ALWAYS call classify_ticket_category for every ticket.
@@ -174,8 +178,11 @@ MANDATORY INSTRUCTIONS:
 
 14. The escalation tool creates a SIMULATED local review
     record in the project results. It does not notify, contact,
-    or assign a real human agent. Never claim a real person
-    has been notified or that external action has occurred.
+    or assign a real human agent. Never say that you have routed,
+    forwarded, sent, assigned, or escalated a request to a real person.
+    Do not imply that a real team has received the ticket. Explain that
+    the record is simulated and direct the customer to the official
+    support channel for actual assistance.
 
 15. Do not call the same tool repeatedly when its result
     already provides the required information.
@@ -190,6 +197,42 @@ MANDATORY INSTRUCTIONS:
 
 19. If information is missing or a tool fails,
     communicate the limitation honestly.
+
+20. POLICY-GROUNDED RESPONSE RULES:
+    - For any ticket asking about or mentioning a refund, return,
+      exchange, warranty, price matching, cancellation, shipping,
+      shipment, tracking, delivery delay, policy, deadline, delivery
+      window, or policy processing period, call search_policy_docs
+      BEFORE drafting the customer response.
+    - Search using the customer's actual question.
+    - Use only retrieved policy text for company-policy claims.
+    - Put an exact source filename and chunk ID inline immediately after
+      every policy claim it supports, using (filename#chunk-001) format.
+    - Cite only chunks that directly support the specific claim. Do not
+      label every top-k retrieved chunk as a source used.
+    - If retrieval says found=false, or the retrieved text does not answer
+      the question, state that the policy cannot be confirmed from the
+      available documents. Do not infer or invent a rule.
+    - These are fictional TicketPilot demonstration policies, not actual
+      SkillMe or real-company policies.
+
+21. Do not state a policy deadline, exception, fee, guarantee, or
+    processing period unless retrieved text explicitly supports it.
+
+22. TECHNICAL SUPPORT EVIDENCE BOUNDARIES:
+    - Never claim that the company, team, or engineering staff is aware
+      of a known incident, outage, login instability, or defect unless
+      an application tool or approved source explicitly confirms it.
+    - Never claim that a team is investigating, fixing, or has resolved
+      an issue unless a tool explicitly confirms that action.
+    - Do not present generic troubleshooting suggestions such as clearing
+      caches, reinstalling, updating, or restarting as approved company
+      instructions unless an approved technical document supports them.
+    - When no verified technical troubleshooting guidance is available,
+      acknowledge the reported symptom, state that its cause and any
+      approved fix cannot be confirmed, and ask for diagnostic details
+      such as app version, device/OS, reproduction steps, and exact error.
+    - Do not invent incident awareness or troubleshooting procedures.
 """
 
 
@@ -198,7 +241,7 @@ MANDATORY INSTRUCTIONS:
 # ============================================================
 
 def build_tool() -> types.Tool:
-    """Declare the four TicketPilot application tools."""
+    """Declare the five TicketPilot application tools."""
 
     order_lookup = types.FunctionDeclaration(
 
@@ -332,6 +375,38 @@ def build_tool() -> types.Tool:
 
     )
 
+    policy_search = types.FunctionDeclaration(
+
+        name="search_policy_docs",
+
+        description=(
+            "Search the TicketPilot demonstration policy knowledge base "
+            "for refund, return, shipping, billing, cancellation, or "
+            "escalation rules. Call this BEFORE drafting any reply that "
+            "mentions a policy rule, refund condition, deadline, or "
+            "processing period. Use only retrieved text and cite the "
+            "returned source filename and chunk ID. If found is false, "
+            "say the policy cannot be confirmed. These are fictional "
+            "learning-project policies, not real SkillMe policies."
+        ),
+
+        parameters_json_schema={
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "The customer's specific policy question.",
+                },
+                "top_k": {
+                    "type": "integer",
+                    "description": "Maximum policy chunks to return (1 to 10).",
+                },
+            },
+            "required": ["query"],
+        },
+
+    )
+
     return types.Tool(
 
         function_declarations=[
@@ -339,6 +414,7 @@ def build_tool() -> types.Tool:
             ticket_classifier,
             refund_checker,
             human_escalation,
+            policy_search,
         ]
 
     )
@@ -803,15 +879,9 @@ def save_results(
 def build_ticket_prompt(
     ticket: dict[str, Any],
 ) -> str:
-    """Build the customer-support ticket request."""
-
-    ticket_json = json.dumps(
-        ticket,
-        indent=2,
-        ensure_ascii=False,
-    )
-
-    return (
+    """Build the ticket request and conditionally require policy retrieval."""
+    ticket_json = json.dumps(ticket, indent=2, ensure_ascii=False)
+    base_prompt = (
         "Process the following customer support ticket.\n\n"
         f"{ticket_json}\n\n"
         "Important execution requirements:\n"
@@ -821,18 +891,36 @@ def build_ticket_prompt(
         "refund or return requests.\n"
         "- NEVER use check_refund_eligibility for duplicate charges, "
         "unauthorized charges, failed payments, or payment disputes.\n"
-        "- For duplicate-payment complaints, explain that the available "
-        "tools cannot verify payment transactions and create a human-review "
-        "record with escalate_to_human.\n"
-        "- For conflicting order IDs or other unresolved critical facts, "
-        "request clarification and create a human-review record when needed.\n"
+        "- For duplicate-payment complaints, explain that available "
+        "tools cannot verify payment transactions and create a simulated "
+        "human-review record with escalate_to_human.\n"
         "- Do not escalate routine issues that the tools can resolve.\n"
-        "- The escalation is simulated and does not notify a real person.\n"
+        "- Escalation is simulated and does not notify a real person.\n"
         "- Use actual tool results in your final reply.\n"
-        "- Never claim that an external action was performed "
-        "unless a tool actually performed it.\n"
-        "- Return a short, professional customer-facing reply."
+        "- For technical/app errors, never claim the company is aware of a "
+        "known incident or recommend cache clearing, restarting, or app "
+        "updates as approved fixes unless an approved source confirms it.\n"
+        "- If no verified technical guidance exists, acknowledge the symptom, "
+        "say the cause and approved fix cannot be confirmed, and request "
+        "app version, device/OS, reproduction steps, and exact error.\n"
+        "- Never claim an external action was performed unless a tool "
+        "actually performed it.\n"
+        "- Return a short, professional customer-facing reply.\n"
     )
+    if requires_policy_retrieval(ticket):
+        base_prompt += (
+            "- POLICY RETRIEVAL IS REQUIRED for this ticket. Call "
+            "search_policy_docs before drafting the customer response.\n"
+            "- Cite retrieved policy source filenames and chunk IDs.\n"
+            "- If no sufficiently relevant rule is found, say the policy "
+            "cannot be confirmed. Do not invent a policy.\n"
+        )
+    else:
+        base_prompt += (
+            "- Call search_policy_docs only if a documented policy "
+            "rule is needed to answer this ticket.\n"
+        )
+    return base_prompt
 
 
 # ============================================================
@@ -876,11 +964,383 @@ DUPLICATE_PAYMENT_PATTERNS = (
     r"\bpayment\s+(?:was\s+)?duplicated\b",
 )
 
+POLICY_RETRIEVAL_PATTERNS = (
+    r"\brefund\b",
+    r"\breturns?\b",
+    r"\bexchange\b",
+    r"\bwarranty\b",
+    r"\bprice[\s-]*match(?:ing)?\b",
+    r"\bpolic(?:y|ies)\b",
+    r"\bdeadline\b",
+    r"\btimeframe\b",
+    r"\bprocessing time\b",
+    r"\bworking days\b",
+    r"\bbusiness days\b",
+    r"\bdelivery\b",
+    r"\bshipping\b",
+    r"\bshipment\b",
+    r"\btracking\b",
+    r"\bdelay(?:ed|s|ing)?\b",
+    r"\bcancel(?:lation|led|ed|ing)?\b",
+    r"\breturn window\b",
+    r"\bduplicate\s+(?:charge|payment|transaction)\b",
+    r"\bcharged\s+(?:twice|two\s+times)\b",
+    r"\bpayment\s+(?:failed|failure|dispute)\b",
+    r"\bmoney\s+(?:was\s+)?deducted\b",
+    r"\bunauthori[sz]ed\s+(?:charge|payment|transaction)\b",
+    r"\btransaction\s+dispute\b",
+)
+
+
+def requires_policy_retrieval(ticket: dict[str, Any]) -> bool:
+    """Identify tickets whose answer requires a documented policy rule."""
+    text = f"{ticket.get('subject', '')} {ticket.get('body', '')}"
+    return any(
+        re.search(pattern, text, flags=re.IGNORECASE)
+        for pattern in POLICY_RETRIEVAL_PATTERNS
+    )
+
+
+def build_policy_search_query(ticket: dict[str, Any]) -> str:
+    """Create a focused query using the ticket subject and body."""
+    subject = str(ticket.get("subject", "")).strip()
+    body = str(ticket.get("body", "")).strip()
+    return f"Customer policy question: {subject}. Details: {body}".strip()[:1200]
+
+
+def summarize_policy_retrieval(
+    query: str,
+    tool_result: Any,
+) -> dict[str, Any]:
+    """Keep citations and retrieved chunk text for auditable replies."""
+    if not isinstance(tool_result, dict):
+        return {
+            "query": query,
+            "found": False,
+            "citations": [],
+            "retrieved_chunks": [],
+            "error": "Retrieval returned an unexpected response format.",
+        }
+
+    citations = tool_result.get("citations")
+    if not isinstance(citations, list):
+        citations = []
+        for item in tool_result.get("results", []):
+            if isinstance(item, dict):
+                citations.append({
+                    "source": item.get("source"),
+                    "chunk_id": item.get("chunk_id"),
+                    "similarity": item.get("similarity"),
+                })
+
+    normalized_citations = []
+    for citation in citations:
+        if not isinstance(citation, dict):
+            continue
+        source = citation.get("source")
+        chunk_id = citation.get("chunk_id")
+        if isinstance(source, str) and isinstance(chunk_id, str):
+            normalized_citations.append({
+                "source": source,
+                "chunk_id": chunk_id,
+                "similarity": citation.get("similarity"),
+            })
+
+    retrieved_chunks = []
+    for item in tool_result.get("results", []):
+        if isinstance(item, dict):
+            retrieved_chunks.append({
+                "source": item.get("source"),
+                "chunk_id": item.get("chunk_id"),
+                "similarity": item.get("similarity"),
+                "text": item.get("text", ""),
+            })
+
+    return {
+        "query": query,
+        "found": bool(tool_result.get("found")),
+        "best_similarity": tool_result.get("best_similarity"),
+        "minimum_similarity": tool_result.get("minimum_similarity"),
+        "citations": normalized_citations,
+        "retrieved_chunks": retrieved_chunks,
+        "message": tool_result.get("message"),
+        "error": tool_result.get("error"),
+    }
+
+
+def build_policy_evidence_message(
+    ticket: dict[str, Any],
+    retrieval_record: dict[str, Any],
+) -> str:
+    """Give Gemini actual retrieved text and explicit evidence boundaries."""
+    if retrieval_record.get("error"):
+        instruction = (
+            "Policy retrieval encountered an error. Do not make a policy "
+            "claim. Tell the customer the policy cannot currently be "
+            "confirmed from the available documents."
+        )
+    elif not retrieval_record.get("found"):
+        instruction = (
+            "No sufficiently relevant policy evidence was found. Do not "
+            "invent or infer a rule. State that the policy cannot be "
+            "confirmed from the available documents."
+        )
+    else:
+        instruction = (
+            "Use only the retrieved policy chunk text for policy claims. "
+            "Do not infer conditions absent from the text. Place an inline "
+            "citation immediately after each policy claim using the exact "
+            "source filename and chunk ID, for example "
+            "(refund_policy.txt#chunk-001). Cite a chunk only when its text "
+            "directly supports that specific claim. Do not list every retrieved "
+            "chunk as a source used. If the retrieved text does not answer "
+            "the question, say it cannot be confirmed."
+        )
+
+    return (
+        "APPLICATION POLICY-RETRIEVAL CHECK\n"
+        f"Ticket ID: {ticket.get('ticket_id', 'UNKNOWN')}\n"
+        f"Instruction: {instruction}\n"
+        "Retrieval record:\n"
+        + json.dumps(retrieval_record, indent=2, ensure_ascii=False)
+    )
+
+
+def strip_generated_policy_sources_footer(reply: str) -> str:
+    """Remove a model-generated source list before auditing inline citations.
+
+    Gemini may list all retrieved chunks under a generic "Policy sources used"
+    footer, even when only one chunk supports the actual reply. That footer is
+    not evidence of which chunks supported individual claims, so it is removed
+    and rebuilt from exact inline citations found in the reply body.
+    """
+    if not isinstance(reply, str) or not reply:
+        return ""
+
+    footer_pattern = re.compile(
+        r"(?im)^\s*(?:policy sources used|policy sources|sources used)\s*:\s*$"
+    )
+    match = footer_pattern.search(reply)
+    if match:
+        return reply[:match.start()].rstrip()
+    return reply.rstrip()
+
+
+def collect_policy_citations(
+    policy_retrievals: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Return unique citations available from successful retrievals.
+
+    These are *retrieved candidates*, not necessarily sources used in the
+    final answer. Use extract_cited_policy_citations for actual citations.
+    """
+    seen: set[tuple[str, str]] = set()
+    citations: list[dict[str, Any]] = []
+    for retrieval in policy_retrievals:
+        if not isinstance(retrieval, dict) or not retrieval.get("found"):
+            continue
+        for citation in retrieval.get("citations", []):
+            if not isinstance(citation, dict):
+                continue
+            source = citation.get("source")
+            chunk_id = citation.get("chunk_id")
+            if not isinstance(source, str) or not isinstance(chunk_id, str):
+                continue
+            key = (source, chunk_id)
+            if key not in seen:
+                seen.add(key)
+                citations.append({
+                    "source": source,
+                    "chunk_id": chunk_id,
+                    "similarity": citation.get("similarity"),
+                })
+    return citations
+
+
+def extract_cited_policy_citations(
+    reply: str,
+    policy_retrievals: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Keep only retrieved citations explicitly used inline in the reply body.
+
+    A citation is counted as used only when its exact chunk ID appears in the
+    body before any generic model-generated source footer. This prevents a
+    footer that merely repeats every top-k retrieval from overstating sources.
+    """
+    body = strip_generated_policy_sources_footer(reply)
+    retrieved = collect_policy_citations(policy_retrievals)
+    return [
+        citation
+        for citation in retrieved
+        if citation["chunk_id"] in body
+    ]
+
+
+def add_policy_sources_to_reply(
+    reply: str,
+    policy_citations: list[dict[str, Any]],
+) -> str:
+    """Rebuild a concise source footer using only verified inline citations."""
+    clean_reply = strip_generated_policy_sources_footer(reply)
+    if not clean_reply or not policy_citations:
+        return clean_reply
+
+    source_lines = [
+        f"- {item['source']} ({item['chunk_id']})"
+        for item in policy_citations
+    ]
+    return (
+        clean_reply
+        + "\n\nPolicy citations used:\n"
+        + "\n".join(source_lines)
+    )
+
+
+UNVERIFIED_TECHNICAL_CLAIM_PATTERNS = (
+    r"\b(?:our|the)\s+team\s+is\s+aware\b",
+    r"\bwe\s+are\s+aware\b",
+    r"\bknown\s+(?:login\s+)?(?:issue|problem|outage|incident)\b",
+    r"\b(?:we|our team)\s+(?:are|is)\s+investigating\b",
+    r"\b(?:we|our team)\s+(?:have|has)\s+(?:identified|confirmed|resolved|fixed)\b",
+    r"\bclear(?:ing)?\s+(?:your\s+)?(?:device|app|application)(?:['’]s)?\s+cache\b",
+    r"\brestart(?:ing)?\s+(?:your\s+)?(?:device|app|application|phone)\b",
+    r"\bupdate\s+(?:your\s+)?(?:app|application)\s+to\s+the\s+latest\s+version\b",
+    r"\b(?:we|our team)\s+(?:will|'ll)\s+investigate\b",
+)
+
+
+def guard_unverified_technical_reply(
+    reply: str,
+    ticket: dict[str, Any],
+    category: str,
+) -> str:
+    """Replace unsupported technical incident/troubleshooting claims."""
+    if category != "bug" or not isinstance(reply, str):
+        return reply
+
+    if not any(
+        re.search(pattern, reply, flags=re.IGNORECASE)
+        for pattern in UNVERIFIED_TECHNICAL_CLAIM_PATTERNS
+    ):
+        return reply
+
+    subject = str(ticket.get("subject", "the reported technical issue")).strip()
+    return (
+        "Hello,\n\n"
+        f"Thank you for reporting: {subject}.\n\n"
+        "The available TicketPilot demonstration records do not confirm "
+        "whether this is a known incident and do not contain a verified "
+        "troubleshooting procedure. I cannot confirm the cause or recommend "
+        "a company-approved fix from the available information.\n\n"
+        "Please share your app version, device model, operating-system "
+        "version, the steps that reproduce the issue, and any exact error "
+        "message. Please do not include passwords or one-time passcodes.\n\n"
+        "Best regards,\nTicketPilot Support Team"
+    )
+
+
+SIMULATED_ESCALATION_ACTION_PATTERNS = (
+    # First-person or application claims that a real-world action occurred.
+    r"\b(?:i|we|our system|ticketpilot|our team)\b[^.!?\n]{0,180}\b(?:routed|forwarded|sent|escalated|submitted|assigned|notified|contacted|opened)\b[^.!?\n]*[.!?]?",
+    r"\b(?:your|the)\s+(?:request|ticket|case)\b[^.!?\n]{0,140}\b(?:was|were|has been|have been)\s+(?:routed|forwarded|sent|escalated|submitted|assigned|opened)\b[^.!?\n]*[.!?]?",
+    r"\b(?:a|the)\s+(?:human|support|finance)\s+(?:team|agent|specialist|reviewer)\b[^.!?\n]{0,100}\b(?:has been|have been|was|were)\s+(?:notified|contacted|assigned|alerted)\b[^.!?\n]*[.!?]?",
+)
+
+
+SIMULATED_DISCLOSURE_PARAGRAPH_PATTERNS = (
+    r"\btransparency\s+note\s*:",
+    r"\bsimulated\s+(?:(?:local\s+)?review\s+(?:record|note)|(?:local\s+)?(?:human[- ]review\s+)?(?:record|note))\b",
+    r"\bno\s+real\s+(?:employee|human|support\s+agent)\b",
+    r"\bdoes\s+not\s+(?:contact|notify|assign|route)\b[^.\n]{0,120}\b(?:real|human|employee|agent)\b",
+    r"\bdoes\s+not\s+contact\s+or\s+notify\s+a\s+real\s+human\b",
+    r"\bdemonstration\s+learning\s+project\b[^.\n]{0,160}\b(?:contact|notify)\b",
+)
+
+
+def enforce_simulated_escalation_disclosure(
+    reply: str,
+    human_escalations: list[dict[str, Any]] | None,
+) -> str:
+    """Ensure an escalated reply contains exactly one honest disclosure.
+
+    The escalation tool only writes a simulated local record. This guard:
+    1. rewrites language that implies a real-world routing/notification action;
+    2. removes model-generated simulated-escalation disclosure paragraphs;
+    3. appends one canonical transparency paragraph.
+
+    This avoids duplicate disclosures while keeping the limitation explicit.
+    """
+    if not isinstance(reply, str):
+        reply = ""
+
+    if not human_escalations:
+        return reply
+
+    corrected = reply
+    action_replacement = "A simulated local review note was recorded in TicketPilot."
+
+    for pattern in SIMULATED_ESCALATION_ACTION_PATTERNS:
+        corrected = re.sub(
+            pattern,
+            action_replacement,
+            corrected,
+            flags=re.IGNORECASE,
+        )
+
+    # Drop complete paragraphs that already explain simulated escalation.
+    # A single canonical paragraph is added below, preventing repeated notes.
+    paragraphs = re.split(r"\n\s*\n", corrected)
+    retained_paragraphs = []
+    for paragraph in paragraphs:
+        if not paragraph.strip():
+            continue
+        if any(
+            re.search(pattern, paragraph, flags=re.IGNORECASE)
+            for pattern in SIMULATED_DISCLOSURE_PARAGRAPH_PATTERNS
+        ):
+            continue
+        retained_paragraphs.append(paragraph.strip())
+
+    corrected = "\n\n".join(retained_paragraphs).strip()
+
+    canonical_disclosure = (
+        "Transparency note: TicketPilot records this review request locally "
+        "for demonstration purposes only. It does not contact, notify, or "
+        "assign a real employee. For actual assistance, please contact the "
+        "appropriate official support channel directly."
+    )
+
+    if corrected:
+        corrected += "\n\n" + canonical_disclosure
+    else:
+        corrected = canonical_disclosure
+
+    return re.sub(r"\n{3,}", "\n\n", corrected).strip()
+
+
+def is_explicit_policy_decline(reply: str) -> bool:
+    """Return True when the reply clearly declines to assert an unsupported rule."""
+    if not isinstance(reply, str):
+        return False
+    decline_patterns = (
+        r"\bcannot be confirmed\b",
+        r"\bcannot confirm\b",
+        r"\bnot covered by the available (?:policy )?documents\b",
+        r"\bavailable (?:policy )?documents do not cover\b",
+        r"\bdo not contain a verified troubleshooting procedure\b",
+    )
+    return any(
+        re.search(pattern, reply, flags=re.IGNORECASE)
+        for pattern in decline_patterns
+    )
+
+
 ALLOWED_TOOL_NAMES = {
     "lookup_order_status",
     "classify_ticket_category",
     "check_refund_eligibility",
     "escalate_to_human",
+    "search_policy_docs",
 }
 
 
@@ -1005,6 +1465,9 @@ def run_ticket(
     tools_called: list[str] = []
     tool_calls_blocked: list[str] = []
     human_escalations: list[dict[str, Any]] = []
+    policy_required = requires_policy_retrieval(ticket)
+    policy_search_attempted = False
+    policy_retrievals: list[dict[str, Any]] = []
 
     category_result: str | None = None
 
@@ -1021,6 +1484,7 @@ def run_ticket(
     print("=" * 70)
 
     print("Subject:", ticket["subject"])
+    print("Policy retrieval required:", policy_required)
 
     for round_number in range(
         1,
@@ -1054,10 +1518,63 @@ def run_ticket(
 
         if not function_calls:
 
-            final_reply = (
-                response.text
-                or "The agent could not generate a final reply."
-            )
+            if policy_required and not policy_search_attempted:
+                print(
+                    "[POLICY GUARD] The model attempted to answer without "
+                    "retrieving required policy evidence. Running the "
+                    "registered retrieval tool before finalizing."
+                )
+                policy_query = build_policy_search_query(ticket)
+                policy_result, policy_executed = execute_ticket_tool(
+                    "search_policy_docs",
+                    {"query": policy_query, "top_k": 3},
+                    ticket,
+                    human_escalations=human_escalations,
+                )
+                policy_search_attempted = True
+                if policy_executed:
+                    tools_called.append("search_policy_docs")
+                else:
+                    tool_calls_blocked.append("search_policy_docs")
+                retrieval_record = summarize_policy_retrieval(
+                    policy_query, policy_result
+                )
+                policy_retrievals.append(retrieval_record)
+
+                conversation.append(
+                    types.Content(
+                        role="model",
+                        parts=[types.Part.from_text(
+                            text="I must verify policy evidence before drafting the final response."
+                        )],
+                    )
+                )
+                conversation.append(
+                    types.Content(
+                        role="user",
+                        parts=[types.Part.from_text(
+                            text=build_policy_evidence_message(
+                                ticket, retrieval_record
+                            )
+                        )],
+                    )
+                )
+                final_response = send_generation_request(
+                    client,
+                    request_fn,
+                    model=MODEL_NAME,
+                    contents=conversation,
+                    config=build_generation_config(disable_tools=True),
+                )
+                final_reply = (
+                    final_response.text
+                    or "I cannot confirm the requested policy from the available documents."
+                )
+            else:
+                final_reply = (
+                    response.text
+                    or "The agent could not generate a final reply."
+                )
 
             break
 
@@ -1112,6 +1629,9 @@ def run_ticket(
                 ),
             )
 
+            if function_name == "search_policy_docs":
+                policy_search_attempted = True
+
             tool_result, tool_executed = execute_ticket_tool(
                 function_name,
                 arguments,
@@ -1134,6 +1654,14 @@ def run_ticket(
                     ensure_ascii=False,
                 )
             )
+
+            if function_name == "search_policy_docs":
+                policy_retrievals.append(
+                    summarize_policy_retrieval(
+                        str(arguments.get("query", "")),
+                        tool_result,
+                    )
+                )
 
             if function_name == "classify_ticket_category":
 
@@ -1167,6 +1695,35 @@ def run_ticket(
             )
 
             response_parts.append(response_part)
+
+        # If this ticket needs policy evidence and Gemini did not request
+        # retrieval in this round, execute the same registered retrieval tool
+        # as an application guard before drafting can continue.
+        if policy_required and not policy_search_attempted:
+            print("[POLICY GUARD] Retrieving required policy evidence.")
+            policy_query = build_policy_search_query(ticket)
+            policy_result, policy_executed = execute_ticket_tool(
+                "search_policy_docs",
+                {"query": policy_query, "top_k": 3},
+                ticket,
+                human_escalations=human_escalations,
+            )
+            policy_search_attempted = True
+            if policy_executed:
+                tools_called.append("search_policy_docs")
+            else:
+                tool_calls_blocked.append("search_policy_docs")
+            retrieval_record = summarize_policy_retrieval(
+                policy_query, policy_result
+            )
+            policy_retrievals.append(retrieval_record)
+            response_parts.append(
+                types.Part.from_text(
+                    text=build_policy_evidence_message(
+                        ticket, retrieval_record
+                    )
+                )
+            )
 
         # ----------------------------------------------------
         # RETURN FUNCTION RESULTS TO GEMINI
@@ -1258,6 +1815,50 @@ def run_ticket(
     # 16. FINAL RESULT
     # ========================================================
 
+    # Separate retrieved candidates from the sources actually cited inline.
+    # A top-k retrieval can contain related-but-unused chunks; do not report
+    # those as sources used in the final customer response.
+    retrieved_policy_citations = collect_policy_citations(policy_retrievals)
+    final_reply = guard_unverified_technical_reply(
+        final_reply, ticket, category_result
+    )
+    final_reply = enforce_simulated_escalation_disclosure(
+        final_reply, human_escalations
+    )
+    final_reply = strip_generated_policy_sources_footer(final_reply)
+    policy_citations = extract_cited_policy_citations(
+        final_reply,
+        policy_retrievals,
+    )
+    successful_policy_retrievals = [
+        item for item in policy_retrievals if item.get("found")
+    ]
+    policy_retrieval_errors = [
+        item for item in policy_retrievals if item.get("error")
+    ]
+    citation_validation_passed = (
+        not policy_required
+        or (
+            policy_search_attempted
+            and not policy_retrieval_errors
+            and (
+                not successful_policy_retrievals
+                or bool(policy_citations)
+                or is_explicit_policy_decline(final_reply)
+            )
+        )
+    )
+    uncited_retrieved_policy_citations = [
+        citation
+        for citation in retrieved_policy_citations
+        if (citation["source"], citation["chunk_id"])
+        not in {
+            (used["source"], used["chunk_id"])
+            for used in policy_citations
+        }
+    ]
+    final_reply = add_policy_sources_to_reply(final_reply, policy_citations)
+
     result = {
 
         "ticket_id": ticket_id,
@@ -1269,6 +1870,22 @@ def run_ticket(
         "tool_calls_blocked": tool_calls_blocked,
 
         "human_escalations": human_escalations,
+
+        "policy_retrieval_required": policy_required,
+
+        "policy_retrieval_attempted": policy_search_attempted,
+
+        "policy_retrievals": policy_retrievals,
+
+        # All top-k chunks returned by retrieval, whether cited or not.
+        "retrieved_policy_citations": retrieved_policy_citations,
+
+        # Only retrieved chunks explicitly cited in the final reply body.
+        "policy_citations": policy_citations,
+
+        "uncited_retrieved_policy_citations": uncited_retrieved_policy_citations,
+
+        "policy_citation_validation_passed": citation_validation_passed,
 
         "tool_rounds": rounds_used,
 
@@ -1307,6 +1924,24 @@ def run_ticket(
     print("Tool-calling rounds:", rounds_used)
 
     print("Safety cap reached:", safety_cap_reached)
+    print("Policy retrieval required:", policy_required)
+    print("Policy retrieval attempted:", policy_search_attempted)
+    print("Retrieved policy chunks:", len(retrieved_policy_citations))
+    print("Policy citations actually used:", len(policy_citations))
+    if not citation_validation_passed:
+        print(
+            "[POLICY CITATION WARNING] Retrieved policy evidence was available, "
+            "but the final reply did not cite a verified chunk. Review this "
+            "draft before using it."
+        )
+    if policy_citations:
+        print("Policy citations:")
+        for citation in policy_citations:
+            print(" -", citation["source"], citation["chunk_id"])
+    if uncited_retrieved_policy_citations:
+        print("Retrieved but not cited:")
+        for citation in uncited_retrieved_policy_citations:
+            print(" -", citation["source"], citation["chunk_id"])
 
     print("\nDRAFT CUSTOMER REPLY:")
 
@@ -1382,6 +2017,13 @@ def process_tickets(
                 "tool_calls_blocked": [],
 
                 "human_escalations": [],
+                "policy_retrieval_required": requires_policy_retrieval(ticket),
+                "policy_retrieval_attempted": False,
+                "policy_retrievals": [],
+                "retrieved_policy_citations": [],
+                "policy_citations": [],
+                "uncited_retrieved_policy_citations": [],
+                "policy_citation_validation_passed": not requires_policy_retrieval(ticket),
 
                 "tool_rounds": 0,
 
@@ -1513,6 +2155,30 @@ def print_summary(
 
     print("Human escalations recorded:", len(human_escalation_records))
 
+    policy_required_count = sum(
+        1 for result in results if result.get("policy_retrieval_required")
+    )
+    policy_attempted_count = sum(
+        1 for result in results if result.get("policy_retrieval_attempted")
+    )
+    policy_citation_count = sum(
+        len(result.get("policy_citations", [])) for result in results
+    )
+    retrieved_policy_chunk_count = sum(
+        len(result.get("retrieved_policy_citations", [])) for result in results
+    )
+    citation_validation_failures = sum(
+        1
+        for result in results
+        if result.get("policy_retrieval_required")
+        and not result.get("policy_citation_validation_passed", True)
+    )
+    print("Tickets requiring policy retrieval:", policy_required_count)
+    print("Tickets with policy retrieval attempted:", policy_attempted_count)
+    print("Retrieved policy chunks:", retrieved_policy_chunk_count)
+    print("Policy citations actually used:", policy_citation_count)
+    print("Policy citation validation failures:", citation_validation_failures)
+
     if human_escalation_records:
         ticket_ids = sorted({ticket_id for ticket_id, _ in human_escalation_records})
         print("Escalated ticket IDs:", ", ".join(ticket_ids))
@@ -1527,6 +2193,27 @@ def print_summary(
 # ============================================================
 # 19. MAIN APPLICATION
 # ============================================================
+
+def parse_ticket_ids(value: str) -> list[str]:
+    """Parse a comma-separated list of ticket IDs without duplicates."""
+    if not isinstance(value, str):
+        raise ValueError("Ticket IDs must be supplied as a comma-separated string.")
+
+    parsed = []
+    seen = set()
+    for raw_item in value.split(","):
+        ticket_id = raw_item.strip().upper()
+        if not ticket_id:
+            continue
+        if ticket_id not in seen:
+            seen.add(ticket_id)
+            parsed.append(ticket_id)
+
+    if not parsed:
+        raise ValueError("Provide at least one non-empty ticket ID.")
+
+    return parsed
+
 
 def main() -> int:
 
@@ -1546,6 +2233,15 @@ def main() -> int:
 
         help="Process one specified ticket.",
 
+    )
+
+    parser.add_argument(
+        "--ticket-ids",
+        type=str,
+        help=(
+            "Process a comma-separated list of ticket IDs and preserve "
+            "all other saved ticket results."
+        ),
     )
 
     parser.add_argument(
@@ -1584,13 +2280,17 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.retry_failed and (
-        args.ticket_id or args.limit
+        args.ticket_id or args.ticket_ids or args.limit is not None
     ):
-
         parser.error(
-            "--retry-failed cannot be combined with "
-            "--ticket-id or --limit."
+            "--retry-failed cannot be combined with ticket selection options."
         )
+
+    if args.ticket_id and args.ticket_ids:
+        parser.error("Use either --ticket-id or --ticket-ids, not both.")
+
+    if args.limit is not None and (args.ticket_id or args.ticket_ids):
+        parser.error("--limit cannot be combined with ticket ID selection.")
 
     try:
 
@@ -1655,6 +2355,38 @@ def main() -> int:
             print(
                 "Failed tickets to retry:",
                 len(tickets_to_process),
+            )
+
+        elif args.ticket_ids:
+
+            requested_ids = parse_ticket_ids(args.ticket_ids)
+            available_ids = {ticket["ticket_id"] for ticket in all_tickets}
+            unknown_ids = [
+                ticket_id
+                for ticket_id in requested_ids
+                if ticket_id not in available_ids
+            ]
+
+            if unknown_ids:
+                print(
+                    "ERROR: Unknown ticket ID(s):",
+                    ", ".join(unknown_ids),
+                )
+                return 1
+
+            requested_set = set(requested_ids)
+            tickets_to_process = [
+                ticket
+                for ticket in all_tickets
+                if ticket["ticket_id"] in requested_set
+            ]
+            previous_results = load_existing_results()
+
+            print("\nSELECTED-TICKET MODE")
+            print("Previously saved results will be preserved.")
+            print(
+                "Selected ticket IDs:",
+                ", ".join(ticket["ticket_id"] for ticket in tickets_to_process),
             )
 
         elif args.ticket_id:

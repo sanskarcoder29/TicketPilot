@@ -64,7 +64,8 @@ def test_escalation_tool_registration():
     declarations = tool.function_declarations
     names = {declaration.name for declaration in declarations}
     assert "escalate_to_human" in names
-    assert len(names) == 4
+    assert "search_policy_docs" in names
+    assert len(names) == 5
 
 
 def test_escalation_reason_validation():

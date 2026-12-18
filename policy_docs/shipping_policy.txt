@@ -1,0 +1,32 @@
+TICKETPILOT DEMONSTRATION COMPANY
+SHIPPING AND DELIVERY POLICY
+Document ID: POLICY-SHIPPING-001
+Policy version: 1.0
+
+IMPORTANT: This is a fictional policy created for the TicketPilot
+learning project. It is not an actual company policy.
+
+1. Estimated delivery dates shown in order information are
+estimates, not guaranteed delivery commitments.
+
+2. Customers may use the tracking information associated
+with their order to check the latest available shipment status.
+
+3. Tracking information may not update continuously.
+A temporary lack of tracking updates does not independently
+prove that a parcel is lost.
+
+4. If an order is marked delayed or its estimated delivery date
+has passed, the support agent should acknowledge the delay
+and review the available order information.
+
+5. If an order remains undelivered more than two business days
+after its estimated delivery date, the case should be referred
+for human review.
+
+6. Never invent a new delivery date, claim that a courier has
+been contacted, or promise that a parcel will arrive on a
+particular day unless verified information is available.
+
+7. If the order record does not contain an estimated delivery
+date, explain that the available system cannot confirm one.

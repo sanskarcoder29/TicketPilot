@@ -6,12 +6,16 @@ Application tools:
 2. classify_ticket_category
 3. check_refund_eligibility
 4. escalate_to_human
+5. search_policy_docs
 """
+
+import re
 
 from typing import Any
 
 from main import lookup_order_status
 from escalation import escalate_to_human
+from rag import search_policy_docs
 
 
 # ============================================================
@@ -19,49 +23,76 @@ from escalation import escalate_to_human
 # ============================================================
 
 def classify_ticket_category(text: str) -> str:
-    """Classify a support ticket using keyword-based scoring."""
+    """Classify by the customer's primary requested resolution.
 
+    Explicit refund/payment intent takes precedence over shipping facts.
+    Technical faults take precedence over incidental delivery vocabulary.
+    This deterministic priority prevents mixed tickets from being assigned
+    to shipping merely because they mention shipped/delivered orders.
+    """
     if not isinstance(text, str) or not text.strip():
         return "other"
 
     normalized_text = text.lower()
-    keywords = {
-        "billing": [
-            "refund", "billing", "charged", "charge",
-            "payment", "paid", "deducted", "invoice",
-            "transaction", "overcharged", "double charge",
-        ],
-        "shipping": [
-            "shipping", "shipment", "delivery",
-            "delivered", "shipped", "tracking",
-            "package", "parcel", "courier",
-            "delayed", "delay", "address",
-            "damaged", "broken", "missing package",
-        ],
-        "bug": [
-            "crash", "crashes", "error", "bug",
-            "login", "log in", "password",
-            "reset link", "cannot access",
-            "can't access", "unable to access",
-            "application", "app", "not working",
-            "doesn't work", "technical",
-        ],
-    }
 
-    scores = {}
-    for category, terms in keywords.items():
-        scores[category] = sum(
-            1 for term in terms if term in normalized_text
-        )
+    billing_patterns = (
+        r"\brefunds?\b",
+        r"\bmoney\s+back\b",
+        r"\breimbursement\b",
+        r"\bbilling\b",
+        r"\bpayments?\b",
+        r"\bpaid\b",
+        r"\bcharged?\b",
+        r"\bcharges?\b",
+        r"\bdeducted\b",
+        r"\btransactions?\b",
+        r"\binvoice\b",
+        r"\bovercharged\b",
+        r"\bduplicate\s+(?:charge|payment|transaction)\b",
+        r"\bcharged\s+(?:twice|two\s+times)\b",
+        r"\bpayment\s+(?:failed|failure|dispute)\b",
+    )
+    if any(re.search(pattern, normalized_text) for pattern in billing_patterns):
+        return "billing"
 
-    highest_score = max(scores.values())
-    if highest_score == 0:
-        return "other"
+    bug_patterns = (
+        r"\bcrash(?:es|ed|ing)?\b",
+        r"\berrors?\b",
+        r"\bbugs?\b",
+        r"\blog\s*in\b",
+        r"\bpassword\b",
+        r"\breset\s+link\b",
+        r"\bcannot\s+access\b",
+        r"\bcan['’]?t\s+access\b",
+        r"\bunable\s+to\s+access\b",
+        r"\bapplication\b",
+        r"\bapp\b",
+        r"\bnot\s+working\b",
+        r"\bdoesn['’]?t\s+work\b",
+        r"\btechnical\b",
+        r"\bsoftware\b",
+    )
+    if any(re.search(pattern, normalized_text) for pattern in bug_patterns):
+        return "bug"
 
-    priority = ["billing", "shipping", "bug"]
-    for category in priority:
-        if scores[category] == highest_score:
-            return category
+    shipping_patterns = (
+        r"\bshipping\b",
+        r"\bshipment\b",
+        r"\bdelivery\b",
+        r"\bdelivered\b",
+        r"\bshipped\b",
+        r"\btracking\b",
+        r"\bpackage\b",
+        r"\bparcel\b",
+        r"\bcourier\b",
+        r"\bdelayed?\b",
+        r"\baddress\b",
+        r"\bdamaged\b",
+        r"\bbroken\b",
+        r"\bmissing\s+package\b",
+    )
+    if any(re.search(pattern, normalized_text) for pattern in shipping_patterns):
+        return "shipping"
 
     return "other"
 
@@ -140,6 +171,7 @@ TOOL_FUNCTIONS = {
     "classify_ticket_category": classify_ticket_category,
     "check_refund_eligibility": check_refund_eligibility,
     "escalate_to_human": escalate_to_human,
+    "search_policy_docs": search_policy_docs,
 }
 
 
@@ -168,7 +200,13 @@ def execute_tool(
         return function(**arguments)
     except TypeError:
         return {
-            "error": (
-                f"Invalid arguments provided for {function_name}."
-            )
+            "error": f"Invalid arguments provided for {function_name}.",
+            "tool_name": function_name,
+        }
+    except Exception as error:
+        # Return retrieval/API failures as structured tool results so one
+        # failed policy search does not crash the entire batch.
+        return {
+            "error": f"{type(error).__name__}: {error}",
+            "tool_name": function_name,
         }

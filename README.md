@@ -1,416 +1,398 @@
-# TicketPilot – AI-Powered Support Ticket Triage Agent
+# TicketPilot - AI-Powered Support Ticket Triage Agent
 
-TicketPilot is an AI-powered customer support ticket triage prototype built with Python and Google's Gemini API. It uses application-defined tools to classify support requests, retrieve order context, check simulated refund-review eligibility, and record cases that require human review.
+TicketPilot is a Python-based customer-support triage prototype that combines Google's Gemini API, application-controlled function calling, and retrieval-augmented generation (RAG). It classifies support requests, retrieves relevant order and policy context, and drafts customer-facing responses grounded in the available demonstration data.
 
-Rather than relying only on generated text, TicketPilot follows a controlled tool-calling workflow: Gemini requests a tool, the Python application validates and executes the request, and the result is returned to the model before it continues or drafts a customer response.
+The application keeps tool execution under Python control. Gemini can request registered tools, but the application validates and executes those tools, checks the returned evidence, and records the resulting workflow.
 
-## Overview
+> **Project scope:** TicketPilot is a learning and demonstration prototype. Its tickets, orders, and policy documents are fictional. It is not connected to a production commerce platform, payment processor, shipping provider, or live customer-support queue.
 
-Customer-support requests often require more than a general language-model response. They may involve order information, issue classification, refund rules, or situations that should be reviewed by a person.
+## Features
 
-TicketPilot demonstrates a multi-tool agent architecture for these tasks. The agent reads structured support tickets, decides which available tools are relevant, gathers context through Python functions, and produces a suggested category and customer-facing draft reply.
+- Multi-round Gemini function calling with application-side tool execution.
+- Support-ticket classification into `billing`, `shipping`, `bug`, or `other`.
+- Lookup of fictional order and shipment records.
+- Simulated refund-review eligibility checks.
+- Retrieval of policy evidence from a local text knowledge base.
+- SHA-256 content hashes and a JSON embedding cache to reuse unchanged policy embeddings.
+- Cosine-similarity search through the `search_policy_docs` tool.
+- Policy-grounded response drafting with source-file and chunk-level citations.
+- A retrieval guard for policy-related replies and an honest fallback when the knowledge base cannot confirm a rule.
+- Citation validation to check that cited sources correspond to retrieved evidence.
+- Simulated human-review escalation for cases that require additional investigation.
+- A five-round tool-calling limit, request pacing, and bounded retries for selected transient API errors.
+- Local regression tests for RAG, policy handling, escalation, and tool-calling safety.
+- A `top_k=1` versus `top_k=3` sensitivity experiment on three sample tickets.
 
-The repository includes a 12-ticket fictional dataset, structured JSON results, local regression tests, and a simulated human-escalation workflow. It is a demonstration project: it is not connected to a live e-commerce platform, payment processor, shipping provider, or human support queue.
+## Architecture
 
-## Key Features
-
-- Gemini API integration through the Google Gen AI Python SDK.
-- Multi-round function calling that can execute multiple application-defined tools for one ticket.
-- Four registered Python tools for classification, order lookup, refund-review eligibility, and human-review escalation.
-- Batch processing of fictional support tickets from `tickets.json`.
-- Structured ticket results saved to `triage_results.json`.
-- A five-round tool-calling safety cap with warning and controlled finalization behaviour.
-- Tool-request logging, including requested function names, arguments, and results.
-- Application-level tool policies for sensitive or unsuitable tool selections.
-- Duplicate-payment handling that avoids using merchandise refund rules to infer payment-transaction status.
-- Simulated human-escalation records with reason validation and duplicate-escalation prevention.
-- Request pacing and bounded retries for transient Gemini API errors.
-- Local validation and regression tests that can run without making Gemini API requests.
-- Environment-based API-key configuration.
-
-## Available Tools
-
-The agent exposes the following four Python tools to Gemini. The application, not the model, executes the functions.
-
-### 1. `classify_ticket_category(text: str) -> str`
-
-Classifies a support ticket into one of four categories:
-
-- `billing`
-- `shipping`
-- `bug`
-- `other`
-
-The current classifier uses keyword-based scoring. Gemini decides when to request the tool; the Python function performs the classification.
-
-### 2. `lookup_order_status(order_id: str) -> dict`
-
-Retrieves an order record from the in-memory demonstration order database defined in `main.py`. A found record can include the order ID, product, shipping status, estimated delivery date, and tracking number. Unknown order IDs return a structured not-found result.
-
-### 3. `check_refund_eligibility(order_id: str) -> dict`
-
-Checks simulated merchandise refund-review eligibility using the order's status. The demonstration rules consider orders marked `Delivered` or `Cancelled` eligible for review. This tool does not approve, issue, or process an actual refund.
-
-This tool is intended for explicit product refund or return requests. The application prevents it from being executed for detected duplicate-payment complaints because merchandise refund eligibility cannot verify payment transactions.
-
-### 4. `escalate_to_human(reason: str) -> dict`
-
-Creates a simulated human-review record when a ticket cannot be safely resolved with the available tools, when critical information conflicts, or when specialist review is required.
-
-A successful escalation is stored in the ticket's `human_escalations` result field with the ticket ID, reason, status, and a `simulated` flag. Only one escalation record is allowed per ticket.
-
-This is a local simulation only. It does not send an email, create an external support case, contact a support employee, or notify a real person.
-
-## Agent Workflow
-
-TicketPilot uses a manual multi-round Gemini function-calling loop.
+### Ticket-triage workflow
 
 ```text
-Support Ticket
+Support ticket
       |
       v
-Ticket Prompt + System Instructions
+Ticket validation and agent instructions
       |
       v
-Gemini Model Request
+Gemini function-calling loop
+      |
+      +--> classify_ticket_category
+      +--> lookup_order_status
+      +--> check_refund_eligibility
+      +--> search_policy_docs
+      +--> escalate_to_human
       |
       v
-Model Selects One or More Tools
+Application validates and executes registered tools
       |
       v
-Application Validates Tool Requests
+Structured tool results returned to Gemini
       |
       v
-Python Tool Dispatcher
-      |
-      +---- classify_ticket_category
-      +---- lookup_order_status
-      +---- check_refund_eligibility
-      +---- escalate_to_human
+Policy and citation checks
       |
       v
-Structured Tool Results
-      |
-      v
-Results Returned to Gemini
-      |
-      +---- More tool calls? ---- Yes ----> Next agent round
-      |
-      No
-      |
-      v
-Final Customer Reply + Suggested Category
-      |
-      v
-Structured Ticket Result
+Customer-response draft and structured ticket result
       |
       v
 triage_results.json
 ```
 
-### Multi-Round Execution
+### Policy knowledge base and RAG workflow
 
-1. The application loads and validates a ticket from `tickets.json`.
-2. The agent prompt provides the ticket details, the agent's responsibilities, and the available tool descriptions.
-3. Gemini requests one or more tools based on the ticket and the information it needs.
-4. The application checks each request against its registered tools and application-level policies.
-5. Approved tools execute locally, and their structured results are added to the conversation.
-6. The tool results are sent back to Gemini. The model may request additional tools in another round.
-7. The loop continues until Gemini returns a final non-tool-call response or the safety limit is reached.
-8. The application records the suggested category, executed tools, blocked tool requests, escalation records, round information, and draft reply.
-9. Results are saved to `triage_results.json`.
+The policy knowledge base currently contains five fictional plain-text documents:
 
-Function execution is restricted to the predefined Python tool registry. Gemini does not execute arbitrary Python code.
+- `refund_policy.txt`
+- `shipping_policy.txt`
+- `returns_policy.txt`
+- `billing_policy.txt`
+- `escalation_policy.txt`
 
-## Safety and Reliability Controls
+The RAG pipeline works as follows:
 
-### Five-Round Tool-Calling Limit
+1. Read the policy text files from `policy_docs/`.
+2. Split the text into manageable chunks using the chunking function in `rag.py`.
+3. Calculate a SHA-256 hash for each chunk.
+4. Generate an embedding for a chunk when its hash is not already present in the cache.
+5. Store and reuse embeddings in `policy_embeddings.json`.
+6. Embed a search query and rank the policy chunks using cosine similarity.
+7. Return the most relevant chunks, their source filenames, chunk IDs, and similarity scores through `search_policy_docs`.
+8. Ground policy-related response claims in the retrieved text and record the source citations.
 
-The agent allows a maximum of five tool-calling rounds per ticket. If the limit is reached, it stops further tool execution, logs a warning, and requests a final response without additional tools.
+The current implementation uses `gemini-embedding-001` for embeddings. The retrieval configuration includes a minimum similarity threshold; a result below that threshold is treated as insufficient evidence rather than as confirmation of a policy.
 
-### Application-Level Tool Policies
+### Policy-grounding safeguards
 
-Tool descriptions and prompts guide Gemini, while the application also applies deterministic checks before execution. For example, a duplicate-payment complaint must not use `check_refund_eligibility`, because the available order data cannot verify whether a payment transaction was duplicated.
+The agent is instructed to retrieve policy evidence before drafting a response that makes a policy claim, such as a refund condition or delivery deadline. An application-level guard also handles an attempted response that lacks required policy retrieval by invoking the registered retrieval tool before finalization.
 
-### Human-Escalation Safeguards
+The response and citation checks are designed to:
 
-Escalation reasons must be non-empty strings and are limited to 500 characters. The agent prevents more than one successful human-review record from being created for the same ticket during its processing.
+- Use retrieved policy text rather than model assumptions for policy claims.
+- Cite the source filename and chunk ID used in the response.
+- Avoid treating a retrieved chunk as proof when its content does not answer the question.
+- State that a policy cannot be confirmed when no sufficiently relevant document is found.
+- Avoid claiming that preliminary refund-review eligibility means a refund has been approved, issued, or processed.
 
-### API Request Handling
+## Registered Tools
 
-The agent applies request pacing and bounded retries for configured transient API errors, including rate-limit and temporary service-availability responses. These controls reduce repeated requests but do not guarantee API availability or remove provider quota limits.
+The agent exposes the following application-defined tools. Python code performs the actual execution.
 
-## Demonstration Data
+### `classify_ticket_category(text: str)`
 
-### Support Tickets
+Classifies ticket text into `billing`, `shipping`, `bug`, or `other` using keyword-based rules.
 
-`tickets.json` contains 12 fictional customer-support tickets. Each ticket includes the fields required by the agent:
+### `lookup_order_status(order_id: str)`
 
-- `ticket_id`
-- `subject`
-- `body`
-- `customer_email`
-- `order_id` (a string or `null`, depending on the ticket)
+Retrieves a fictional order record from the local demonstration order dataset. Records can include product information, shipment status, an estimated delivery date, and a tracking number. Unknown identifiers return a structured not-found result.
 
-The tickets cover billing, shipping, software issues, refund requests, duplicate-payment concerns, and other support scenarios. The customer details are sample data for development and testing, not real customer records.
+### `check_refund_eligibility(order_id: str)`
 
-### Demonstration Orders
+Checks preliminary refund-review eligibility using the demonstration order status. This is not a refund approval or transaction. It cannot inspect payment records or verify duplicate charges.
 
-The in-memory order database in `main.py` contains six fictional order records:
+### `search_policy_docs(query: str, top_k: int = 3)`
 
-- `A123` – Wireless Headphones – Shipped
-- `B456` – Mechanical Keyboard – Delivered
-- `C789` – Wireless Mouse – Processing
-- `D234` – Laptop Stand – Out for Delivery
-- `E567` – USB-C Hub – Delayed
-- `F890` – Bluetooth Speaker – Cancelled
+Searches the policy knowledge base and returns the most relevant chunks with source metadata and similarity scores. The agent uses this tool to ground policy-related responses.
 
-The records are used only for demonstration. TicketPilot does not retrieve live order or shipment information.
+### `escalate_to_human(reason: str)`
 
-## Project Structure
+Creates a simulated local human-review record for a ticket that requires further investigation. It does not contact, notify, or assign a real person.
+
+## Repository Structure
 
 ```text
 TicketPilot/
-|
-|-- agent.py                 # Multi-round Gemini ticket triage agent
-|-- tools.py                 # Tool implementations and tool dispatcher
-|-- escalation.py            # Simulated human-escalation function
-|-- main.py                  # Demonstration order database and order lookup
-|-- tickets.json             # Fictional support-ticket dataset
-|-- triage_results.json      # Saved ticket-processing results
-|-- safety_cap_test.py       # Five-round safety-cap regression tests
-|-- escalation_test.py       # Human-escalation tests
-|-- tool_call_test.py        # Standalone Gemini function-calling test
-|-- requirements.txt         # Python dependencies
-|-- .env.example             # Environment-variable template
-|-- .gitignore               # Files excluded from version control
-|-- README.md                # Project documentation
-|
-|-- .env                     # Local API credentials (not committed)
-|-- .venv/                   # Local Python virtual environment (not committed)
+|-- agent.py                          # Multi-round Gemini triage agent
+|-- tools.py                          # Registered tools and tool dispatch
+|-- escalation.py                     # Simulated human-review escalation
+|-- main.py                            # Demonstration order lookup data
+|-- rag.py                              # Chunking, embeddings, cache, and retrieval
+|-- create_policy_docs.py               # Creates the demonstration policy documents
+|-- tickets.json                        # Fictional support-ticket dataset
+|-- triage_results.json                 # Saved ticket-processing results
+|-- policy_docs/
+|   |-- billing_policy.txt
+|   |-- escalation_policy.txt
+|   |-- refund_policy.txt
+|   |-- returns_policy.txt
+|   |-- shipping_policy.txt
+|-- policy_embeddings.json              # Cached policy-chunk embeddings
+|-- top_k_sensitivity_test.py           # Top-K experiment and local checks
+|-- top_k_sensitivity_results.json      # Saved Top-K comparison results
+|-- week3_rag_integration_test.py       # RAG and agent integration tests
+|-- unknown_policy_end_to_end_test.py   # Unknown-policy regression test
+|-- escalation_test.py                  # Escalation tests
+|-- safety_cap_test.py                  # Five-round safety-cap tests
+|-- tool_call_test.py                   # Standalone Gemini function-calling test
+|-- requirements.txt                    # Python dependencies
+|-- .env.example                        # Environment-variable template
+|-- .gitignore                          # Files excluded from version control
+|-- README.md                            # Project documentation
 ```
 
-The `.env` file and `.venv` directory are local development files and are excluded from version control.
+Local-only files such as `.env/` credentials and `.venv/` are not part of the repository. Generated result files may change after each run.
 
 ## Technology Stack
 
-- **Python 3.11 or newer** – Application logic and tool execution.
-- **Google Gemini API** – Ticket reasoning, tool selection, and customer-response drafting.
-- **Google Gen AI Python SDK** – Gemini API integration (`google-genai`).
-- **Function Calling** – Structured communication between Gemini and application-defined Python tools.
-- **JSON** – Ticket input, function arguments, tool results, and saved triage output.
-- **python-dotenv** – Loading the Gemini API key from a local `.env` file.
-- **Git and GitHub** – Version control and source-code hosting.
+- **Python** - application logic, validation, tool execution, and tests.
+- **Google Gemini API** - ticket reasoning, tool selection, and response drafting.
+- **Google Gen AI Python SDK** (`google-genai`) - Gemini API integration.
+- **Gemini embeddings** - vector representations of policy chunks and search queries.
+- **Retrieval-Augmented Generation** - policy evidence retrieval and grounded response generation.
+- **JSON** - ticket input, embedding cache, tool results, and experiment output.
+- **python-dotenv** - loading API credentials from a local environment file.
+- **Git and GitHub** - source control and repository hosting.
 
-### Configured Model
+The configured generation model used in the current implementation is `gemini-3.5-flash-lite`. Model names and API availability are controlled by the configuration in the source code and the provider.
 
-`gemini-3.5-flash-lite`
-
-The model name is configured in `agent.py`.
-
-## Installation and Setup
+## Installation and Configuration
 
 ### Prerequisites
 
-- Python 3.11 or newer
-- pip
-- Git
-- A Google AI Studio API key
-- Internet access for Gemini API requests
+- Python 3.11 or newer.
+- pip.
+- Git.
+- A Google AI Studio API key.
+- Internet access for Gemini API and embedding requests.
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/sanskarcoder29/TicketPilot.git
 cd TicketPilot
 ```
 
-### 2. Create a Virtual Environment
+### 2. Create and activate a virtual environment
 
-```bash
-python -m venv .venv
-```
-
-### 3. Activate the Virtual Environment
-
-For Windows Command Prompt:
+Windows Command Prompt:
 
 ```bat
+python -m venv .venv
 call .venv\Scripts\activate.bat
 ```
 
-For macOS or Linux:
+macOS or Linux:
 
 ```bash
+python -m venv .venv
 source .venv/bin/activate
 ```
 
-### 4. Install Dependencies
+### 3. Install dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-The repository pins these dependencies in `requirements.txt`:
+### 4. Configure the API key
 
-- `google-genai==3.8.0`
-- `python-dotenv==1.2.4`
+Create a local `.env` file from the example:
 
-### 5. Configure the Gemini API Key
-
-Create a local `.env` file from the template.
-
-For Windows Command Prompt:
+Windows Command Prompt:
 
 ```bat
 copy .env.example .env
 ```
 
-For macOS or Linux:
+macOS or Linux:
 
 ```bash
 cp .env.example .env
 ```
 
-Open `.env` and set your key:
+Add your Google AI Studio key to `.env`:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
 ```
 
-Create an API key through [Google AI Studio](https://aistudio.google.com/apikey). Never commit or publicly share the actual key.
+Never hard-code an API key in source files or commit the real `.env` file. Create or manage an API key through [Google AI Studio](https://aistudio.google.com/apikey).
 
 ## Running TicketPilot
 
 Run commands from the repository root with the virtual environment activated.
 
-### Validate the Ticket Dataset
+### Validate the ticket dataset
 
 ```bash
 python agent.py --validate-only
 ```
 
-This validates the local ticket dataset and does not make a Gemini API request.
+This checks the local ticket dataset and does not make a Gemini API request.
 
-### Process All Tickets
+### Create or regenerate the policy documents
+
+```bash
+python create_policy_docs.py
+```
+
+This creates the five fictional policy text files under `policy_docs/`.
+
+### Build or refresh the policy embedding index
+
+```bash
+python rag.py --index
+```
+
+The indexer reuses cached vectors for unchanged chunks and generates embeddings only for chunks that are new or have changed. This command can make Gemini embedding API requests when new embeddings are required.
+
+### Search the policy knowledge base
+
+```bash
+python rag.py --search "What is the refund review window?" --top-k 3
+```
+
+This command embeds the query and retrieves the most similar policy chunks. It can make a Gemini embedding API request for the query.
+
+### Run all sample tickets
 
 ```bash
 python agent.py
 ```
 
-The agent processes the tickets in `tickets.json`, logs tool calls and results, prints ticket summaries, and saves the results to `triage_results.json`. This command makes Gemini API requests and is subject to the configured model's availability and quota limits.
+This processes the sample tickets in `tickets.json`, executes registered tools as requested, drafts responses, and saves structured results to `triage_results.json`. It makes Gemini API requests.
 
-### Process One Ticket
-
-```bash
-python agent.py --ticket-id TKT-1003
-```
-
-Replace `TKT-1003` with the ID of a ticket in `tickets.json`. This command makes Gemini API requests for the selected ticket.
-
-### Retry Previously Failed Tickets
+### Process selected tickets
 
 ```bash
-python agent.py --retry-failed
+python agent.py --ticket-ids "TKT-1007,TKT-1008,TKT-1012"
 ```
 
-This recovery mode targets tickets recorded as failed and preserves previously successful ticket results. It makes Gemini API requests for the tickets being retried.
+Replace the identifiers with ticket IDs from `tickets.json`. This command makes Gemini API requests for the selected tickets.
 
-### Run the Original Order-Lookup Self-Tests
+## Testing and Experiments
+
+The following checks are intended to run from the repository root. Local tests use deterministic or mocked inputs where indicated and do not require Gemini generation requests.
+
+### Python syntax check
 
 ```bash
-python main.py --self-test
+python -m py_compile agent.py tools.py escalation.py rag.py top_k_sensitivity_test.py week3_rag_integration_test.py unknown_policy_end_to_end_test.py escalation_test.py safety_cap_test.py
 ```
 
-This runs local tests for the demonstration order lookup function and does not call Gemini.
-
-## Testing
-
-The following checks can be run locally from the repository root.
-
-### Python Syntax Check
+### RAG unit tests
 
 ```bash
-python -m py_compile agent.py tools.py escalation.py escalation_test.py safety_cap_test.py main.py
+python rag.py --local-test
 ```
 
-### Human-Escalation Tests
+Checks chunking, chunk validation, SHA-256 hashing, cosine similarity, vector dimensions, and invalid search parameters.
+
+### RAG integration tests
+
+```bash
+python week3_rag_integration_test.py
+```
+
+Exercises the RAG tool and its integration with the ticket agent, including policy retrieval and citation-related safeguards.
+
+### Unknown-policy end-to-end test
+
+```bash
+python unknown_policy_end_to_end_test.py
+```
+
+Uses mocked model responses and mocked retrieval results to check that an unsupported policy question receives an honest cannot-confirm response. This test does not make external API calls.
+
+### Top-K local tests
+
+```bash
+python top_k_sensitivity_test.py --local-test
+```
+
+Checks retrieval ordering and scenario-specific response-quality rules without Gemini API calls.
+
+### Re-score the saved Top-K experiment
+
+```bash
+python top_k_sensitivity_test.py --rescore-existing
+```
+
+Recalculates heuristic scores for the saved replies in `top_k_sensitivity_results.json`. It does not regenerate the replies or make Gemini API calls.
+
+### Run the Top-K sensitivity experiment
+
+```bash
+python top_k_sensitivity_test.py
+```
+
+Compares `top_k=1` and `top_k=3` for three selected tickets. The live experiment makes query-embedding and response-generation API requests.
+
+In the recorded sample experiment, TKT-1007, TKT-1008, and TKT-1012 each received 4/4 heuristic checks at both settings, with a score difference of zero. This is a small, scenario-specific comparison; the heuristic rubric is not a substitute for human evaluation and does not establish that either setting is universally better.
+
+### Human-escalation tests
 
 ```bash
 python escalation_test.py
 ```
 
-These tests cover tool registration, escalation-reason validation, and recording one escalation while preventing duplicate records. They do not require a Gemini API request.
+Checks escalation tool registration, reason validation, and duplicate-record prevention.
 
-### Safety-Cap Regression Tests
+### Five-round safety-cap tests
 
 ```bash
 python safety_cap_test.py
 ```
 
-The regression test verifies that the agent stops after five tool-calling rounds, does not execute a sixth tool call, logs a warning, and generates a controlled final response. The test uses a local test setup rather than a live Gemini request.
+Checks that tool execution stops at the configured five-round limit and that the agent requests a final response without executing another tool call.
 
-### JSON File Validation
-
-```bash
-python -m json.tool tickets.json > nul
-python -m json.tool triage_results.json > nul
-```
-
-The commands above use Windows Command Prompt redirection. To validate either file on macOS or Linux, run `python -m json.tool tickets.json` or `python -m json.tool triage_results.json` without redirection.
-
-### Standalone Gemini Function-Calling Test
+### Ticket dataset validation
 
 ```bash
-python tool_call_test.py
+python agent.py --validate-only
 ```
 
-This is an API-based test. It sends a request to Gemini and may consume API quota.
+Checks the sample dataset locally without making Gemini API requests.
 
-## Understanding `triage_results.json`
+## Result Files
 
-The agent saves one result object per processed ticket. Results can include:
+- `triage_results.json` stores the most recent ticket-processing results, including categories, executed tools, policy retrieval metadata, citations, escalation records, and draft replies.
+- `policy_embeddings.json` stores the policy chunk embeddings keyed by content hash so unchanged policy text can reuse its vectors.
+- `top_k_sensitivity_results.json` stores the paired retrieval results, generated drafts, heuristic checks, and score comparisons for the Top-K experiment.
 
-- `ticket_id` – The processed ticket identifier.
-- `category` – The suggested category: billing, shipping, bug, or other.
-- `tools_called` – Names of tools that were successfully executed.
-- `tool_calls_blocked` – Tool requests that were not executed because of an application-level policy or restriction.
-- `human_escalations` – Simulated human-review records, including the reason and status.
-- `tool_rounds` – Number of tool-calling rounds used for the ticket.
-- `safety_cap_reached` – Whether the five-round limit was reached.
-- `category_fallback_used` – Whether the application used a category fallback.
-- `draft_reply` – The generated customer-facing response draft.
+These files represent demonstration and experiment data. Their contents can change when the corresponding scripts are run again.
 
-The JSON file is updated as processing progresses. Its contents reflect the most recent execution; the escalation count can vary depending on the tickets and the model's tool-selection decisions.
+## Security, Limitations, and Data Scope
 
-## Security and Scope Notes
-
-- Store the Gemini API key in `.env`; do not hard-code it in Python files.
+- Keep the real Gemini API key in `.env`; never commit it or paste it into public logs.
 - Keep `.env` and `.venv/` out of version control.
-- The application executes only registered Python tools; it does not allow Gemini to run arbitrary code.
-- Order, ticket, and customer details in this repository are fictional demonstration data.
-- Refund eligibility is a simulated review rule, not an actual refund decision or transaction.
-- Human escalation is a simulated record only. It does not notify or contact a real person.
-- The application cannot inspect bank or payment-processor transactions and cannot verify whether a duplicate charge occurred.
-- The project is not connected to a production e-commerce, shipping, payment, or customer-support system.
+- The agent can execute only registered application-defined tools; it cannot execute arbitrary Python code through function calling.
+- All included tickets, orders, customer details, and policy documents are fictional demonstration data.
+- Policy retrieval is limited to the documents present in `policy_docs/`. If the available documents do not support an answer, the agent should say that the policy cannot be confirmed.
+- Refund-review eligibility is preliminary demonstration logic. It does not approve, issue, or process a refund.
+- The tools cannot inspect bank statements, payment gateways, or transaction-level records to verify a duplicate charge.
+- Human escalation creates a local simulated record only. It does not contact or notify a real support representative.
+- Order and shipment information comes from local sample data; it is not live tracking information.
+- Gemini responses and heuristic scores require appropriate human review before any real-world use.
 
-## Future Enhancements
+## Potential Future Improvements
 
-Potential future directions include:
-
-- Retrieval-Augmented Generation for policy-grounded support responses.
-- Persistent storage for tickets, orders, and review records.
-- Integration with a real support platform and authenticated human-review workflow.
-- A service API and user interface for ticket submission and review.
-- More comprehensive evaluation of classification, tool selection, and response quality.
-- Expanded policy controls, observability, and audit logging.
+- Add a persistent database for tickets, orders, and review records.
+- Add an authenticated review interface for human support workflows.
+- Expose ticket triage through a documented service API and user interface.
+- Expand automated evaluation with curated reference answers and human-reviewed quality labels.
+- Add retrieval monitoring, policy version management, and richer audit trails.
+- Evaluate retrieval quality on a larger and more diverse policy-question dataset.
 
 ## Project Objective
 
-TicketPilot explores how Large Language Models can be combined with structured function calling, application-controlled tools, safety controls, and human review to build more reliable customer-support workflows.
-
-The project focuses on making agent behaviour observable and controlled: the model can request actions, while the Python application validates those requests, executes approved tools, records the outcomes, and preserves clear boundaries when human review is needed.
-
----
-
-**TicketPilot – Making Customer Support Smarter with AI.**
+TicketPilot explores how language models, structured function calling, retrieval, and application-level safeguards can be combined to support more traceable customer-service workflows. Its focus is controlled tool execution, evidence-grounded responses, honest handling of missing information, and clear boundaries around actions that require human review.

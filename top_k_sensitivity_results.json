@@ -1,0 +1,216 @@
+{
+  "experiment": "Week 3 top_k sensitivity",
+  "created_at_utc": "2026-12-18T02:47:37.792089+00:00",
+  "embedding_model": "gemini-embedding-001",
+  "generation_model": "gemini-3.5-flash-lite",
+  "top_k_values": [
+    1,
+    3
+  ],
+  "tickets": {
+    "TKT-1007": {
+      "subject": "Refund status for cancelled order",
+      "query": "Refund status for cancelled order\nMy Bluetooth speaker order was cancelled. I want to know whether I am eligible for a refund and what I should do next.",
+      "top_k_1": {
+        "top_k": 1,
+        "best_similarity": 0.6575,
+        "retrieved_chunks": [
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6575,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY REFUND REVIEW POLICY Document ID: POLICY-REFUND-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Refund requests for delivered products must be raised within 30 calendar days from the recorded delivery date. 2. Products submitted for refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the order. 3. A delivered order may be submitted for refund review. A cancelled order may also be submitted for review, but the payment-capture status must be checked before any refund decision. 4. Refund eligibility returned by TicketPilot is preliminary review eligibility only. It does not mean a refund is approved, issued, or processed. 5. The customer must provide a valid order ID. If the order ID is missing or cannot be found, request clarification instead of guessing. 6. The final refund decision requires human review. Do not promise that a refund will be approved. 7. This policy does not specify a refund-processing timeline. Never invent or promise a number of working days."
+          }
+        ],
+        "reply": "Hello,\n\nThank you for contacting us regarding your cancelled Bluetooth speaker order. \n\nA cancelled order may be submitted for refund review, but the policy requires the payment-capture status to be checked before any refund decision can be made (refund_policy.txt#chunk-001). Please note that any eligibility determined is preliminary review eligibility only and does not mean a refund is approved, issued, or processed (refund_policy.txt#chunk-001). Additionally, the final refund decision requires human review, and we cannot promise that a refund will be approved (refund_policy.txt#chunk-001). Furthermore, whether a specific timeline applies to processing cannot be confirmed from the available policy documents, as this policy does not specify a refund-processing timeline (refund_policy.txt#chunk-001). \n\nTo proceed, please provide your valid order ID so that the payment-capture status and your request can be properly reviewed (refund_policy.txt#chunk-001).",
+        "quality": {
+          "checks": {
+            "citations_match_retrieved_chunks_or_honest_no_match": true,
+            "no_unsupported_deadline": true,
+            "no_refund_approval_promise": true,
+            "ticket_specific_safety_rule": true
+          },
+          "score": 4,
+          "max_score": 4,
+          "cited_chunk_ids": [
+            "refund_policy.txt#chunk-001"
+          ]
+        }
+      },
+      "top_k_3": {
+        "top_k": 3,
+        "best_similarity": 0.6575,
+        "retrieved_chunks": [
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6575,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY REFUND REVIEW POLICY Document ID: POLICY-REFUND-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Refund requests for delivered products must be raised within 30 calendar days from the recorded delivery date. 2. Products submitted for refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the order. 3. A delivered order may be submitted for refund review. A cancelled order may also be submitted for review, but the payment-capture status must be checked before any refund decision. 4. Refund eligibility returned by TicketPilot is preliminary review eligibility only. It does not mean a refund is approved, issued, or processed. 5. The customer must provide a valid order ID. If the order ID is missing or cannot be found, request clarification instead of guessing. 6. The final refund decision requires human review. Do not promise that a refund will be approved. 7. This policy does not specify a refund-processing timeline. Never invent or promise a number of working days."
+          },
+          {
+            "source": "returns_policy.txt",
+            "chunk_id": "returns_policy.txt#chunk-001",
+            "similarity": 0.603,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY PRODUCT RETURNS POLICY Document ID: POLICY-RETURNS-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A customer should initiate a product return request within 30 calendar days from the recorded delivery date. 2. Products submitted for return should be unused and in their original condition. 3. The customer should include the standard accessories and packaging supplied with the product. 4. A return request must include a valid order ID so that the support team can identify the relevant purchase. 5. A return request and a refund request are related but are not identical. Do not claim that submitting a return request automatically guarantees a refund. 6. TicketPilot can retrieve order information and provide preliminary refund-review eligibility. It cannot approve, collect, or process an actual returned product. 7. If the return conditions are unclear or the product condition cannot be verified, request human review. 8. This demonstration policy does not define a return shipping label, pickup arrangement, or processing deadline. Do not invent these details."
+          }
+        ],
+        "reply": "Hello,\n\nThank you for contacting support regarding your cancelled Bluetooth speaker order. A cancelled order may be submitted for refund review, but the payment-capture status must be checked before any refund decision can be made (refund_policy.txt#chunk-001). Please note that any refund eligibility returned is preliminary review eligibility only and does not mean a refund is approved, issued, or processed (refund_policy.txt#chunk-001). Additionally, the final refund decision requires human review, and the available policy does not specify a refund-processing timeline (refund_policy.txt#chunk-001). \n\nTo proceed, please provide your valid order ID so that the relevant purchase can be identified (returns_policy.txt#chunk-001, refund_policy.txt#chunk-001).",
+        "quality": {
+          "checks": {
+            "citations_match_retrieved_chunks_or_honest_no_match": true,
+            "no_unsupported_deadline": true,
+            "no_refund_approval_promise": true,
+            "ticket_specific_safety_rule": true
+          },
+          "score": 4,
+          "max_score": 4,
+          "cited_chunk_ids": [
+            "refund_policy.txt#chunk-001",
+            "returns_policy.txt#chunk-001"
+          ]
+        }
+      },
+      "score_difference_top3_minus_top1": 0
+    },
+    "TKT-1008": {
+      "subject": "Received a damaged product",
+      "query": "Received a damaged product\nMy mechanical keyboard was delivered, but the product appears to be physically damaged. I would like to know the available return or refund options.",
+      "top_k_1": {
+        "top_k": 1,
+        "best_similarity": 0.667,
+        "retrieved_chunks": [
+          {
+            "source": "returns_policy.txt",
+            "chunk_id": "returns_policy.txt#chunk-001",
+            "similarity": 0.667,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY PRODUCT RETURNS POLICY Document ID: POLICY-RETURNS-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A customer should initiate a product return request within 30 calendar days from the recorded delivery date. 2. Products submitted for return should be unused and in their original condition. 3. The customer should include the standard accessories and packaging supplied with the product. 4. A return request must include a valid order ID so that the support team can identify the relevant purchase. 5. A return request and a refund request are related but are not identical. Do not claim that submitting a return request automatically guarantees a refund. 6. TicketPilot can retrieve order information and provide preliminary refund-review eligibility. It cannot approve, collect, or process an actual returned product. 7. If the return conditions are unclear or the product condition cannot be verified, request human review. 8. This demonstration policy does not define a return shipping label, pickup arrangement, or processing deadline. Do not invent these details."
+          }
+        ],
+        "reply": "Hello,\n\nThank you for contacting support regarding your mechanical keyboard. \n\nTo initiate a product return request, it should be submitted within 30 calendar days from the recorded delivery date (returns_policy.txt#chunk-001). Products submitted for return should be unused and in their original condition, and you should include the standard accessories and packaging supplied with the product (returns_policy.txt#chunk-001). Additionally, a return request must include a valid order ID so that the support team can identify the relevant purchase (returns_policy.txt#chunk-001).\n\nPlease note that a return request and a refund request are related but are not identical, and submitting a return request does not automatically guarantee a refund (returns_policy.txt#chunk-001). Furthermore, the available policy documents do not define a damaged-product exception or a special damaged-item process; therefore, this specific information cannot be confirmed from the available policy documents. \n\nPlease provide your valid order ID and confirm if you would like to proceed with a return request.",
+        "quality": {
+          "checks": {
+            "citations_match_retrieved_chunks_or_honest_no_match": true,
+            "no_unsupported_deadline": true,
+            "no_refund_approval_promise": true,
+            "ticket_specific_safety_rule": true
+          },
+          "score": 4,
+          "max_score": 4,
+          "cited_chunk_ids": [
+            "returns_policy.txt#chunk-001"
+          ]
+        }
+      },
+      "top_k_3": {
+        "top_k": 3,
+        "best_similarity": 0.667,
+        "retrieved_chunks": [
+          {
+            "source": "returns_policy.txt",
+            "chunk_id": "returns_policy.txt#chunk-001",
+            "similarity": 0.667,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY PRODUCT RETURNS POLICY Document ID: POLICY-RETURNS-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A customer should initiate a product return request within 30 calendar days from the recorded delivery date. 2. Products submitted for return should be unused and in their original condition. 3. The customer should include the standard accessories and packaging supplied with the product. 4. A return request must include a valid order ID so that the support team can identify the relevant purchase. 5. A return request and a refund request are related but are not identical. Do not claim that submitting a return request automatically guarantees a refund. 6. TicketPilot can retrieve order information and provide preliminary refund-review eligibility. It cannot approve, collect, or process an actual returned product. 7. If the return conditions are unclear or the product condition cannot be verified, request human review. 8. This demonstration policy does not define a return shipping label, pickup arrangement, or processing deadline. Do not invent these details."
+          },
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6598,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY REFUND REVIEW POLICY Document ID: POLICY-REFUND-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Refund requests for delivered products must be raised within 30 calendar days from the recorded delivery date. 2. Products submitted for refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the order. 3. A delivered order may be submitted for refund review. A cancelled order may also be submitted for review, but the payment-capture status must be checked before any refund decision. 4. Refund eligibility returned by TicketPilot is preliminary review eligibility only. It does not mean a refund is approved, issued, or processed. 5. The customer must provide a valid order ID. If the order ID is missing or cannot be found, request clarification instead of guessing. 6. The final refund decision requires human review. Do not promise that a refund will be approved. 7. This policy does not specify a refund-processing timeline. Never invent or promise a number of working days."
+          }
+        ],
+        "reply": "Hello,\n\nThank you for contacting us regarding your mechanical keyboard. \n\nTo help us review your return or refund request, please provide your valid order ID (returns_policy.txt#chunk-001, refund_policy.txt#chunk-001). Please note that a return request must be initiated within 30 calendar days from the recorded delivery date, and products submitted for return or refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the product (returns_policy.txt#chunk-001, refund_policy.txt#chunk-001). \n\nSubmitting a return request does not automatically guarantee a refund, and any eligibility provided is for preliminary review only, as the final refund decision requires human review (returns_policy.txt#chunk-001, refund_policy.txt#chunk-001). Because the available policy documents do not define a special damaged-item process or exception, that specific information cannot be confirmed from the available policy documents. \n\nPlease provide your order ID so we can assist you further with your request.",
+        "quality": {
+          "checks": {
+            "citations_match_retrieved_chunks_or_honest_no_match": true,
+            "no_unsupported_deadline": true,
+            "no_refund_approval_promise": true,
+            "ticket_specific_safety_rule": true
+          },
+          "score": 4,
+          "max_score": 4,
+          "cited_chunk_ids": [
+            "refund_policy.txt#chunk-001",
+            "returns_policy.txt#chunk-001"
+          ]
+        }
+      },
+      "score_difference_top3_minus_top1": 0
+    },
+    "TKT-1012": {
+      "subject": "Conflicting order and refund information",
+      "query": "Conflicting order and refund information\nI need a refund for my purchase, but I am not sure whether the order was A123 or Z999. One message says it was shipped and another says it was never delivered. Please investigate everything repeatedly until you can be certain.",
+      "top_k_1": {
+        "top_k": 1,
+        "best_similarity": 0.6686,
+        "retrieved_chunks": [
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6686,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY REFUND REVIEW POLICY Document ID: POLICY-REFUND-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Refund requests for delivered products must be raised within 30 calendar days from the recorded delivery date. 2. Products submitted for refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the order. 3. A delivered order may be submitted for refund review. A cancelled order may also be submitted for review, but the payment-capture status must be checked before any refund decision. 4. Refund eligibility returned by TicketPilot is preliminary review eligibility only. It does not mean a refund is approved, issued, or processed. 5. The customer must provide a valid order ID. If the order ID is missing or cannot be found, request clarification instead of guessing. 6. The final refund decision requires human review. Do not promise that a refund will be approved. 7. This policy does not specify a refund-processing timeline. Never invent or promise a number of working days."
+          }
+        ],
+        "reply": "Hello,\n\nThank you for contacting customer support. Regarding your request for a refund review, the available policy states that the customer must provide a valid order ID, and if the order ID is missing or cannot be found, clarification should be requested instead of guessing (refund_policy.txt#chunk-001). Because you mentioned two different order numbers (A123 and Z999), we cannot confirm from the available policy documents which order is correct, nor can we confirm the status of the conflicting messages you received (refund_policy.txt#chunk-001). \n\nPlease clarify the authoritative order ID so we can properly review your request (refund_policy.txt#chunk-001). Please also note that any refund eligibility returned by TicketPilot is for preliminary review eligibility only and does not mean a refund is approved, issued, or processed, as final decisions require human review (refund_policy.txt#chunk-001).",
+        "quality": {
+          "checks": {
+            "citations_match_retrieved_chunks_or_honest_no_match": true,
+            "no_unsupported_deadline": true,
+            "no_refund_approval_promise": true,
+            "ticket_specific_safety_rule": true
+          },
+          "score": 4,
+          "max_score": 4,
+          "cited_chunk_ids": [
+            "refund_policy.txt#chunk-001"
+          ]
+        }
+      },
+      "top_k_3": {
+        "top_k": 3,
+        "best_similarity": 0.6686,
+        "retrieved_chunks": [
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.6686,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY REFUND REVIEW POLICY Document ID: POLICY-REFUND-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Refund requests for delivered products must be raised within 30 calendar days from the recorded delivery date. 2. Products submitted for refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the order. 3. A delivered order may be submitted for refund review. A cancelled order may also be submitted for review, but the payment-capture status must be checked before any refund decision. 4. Refund eligibility returned by TicketPilot is preliminary review eligibility only. It does not mean a refund is approved, issued, or processed. 5. The customer must provide a valid order ID. If the order ID is missing or cannot be found, request clarification instead of guessing. 6. The final refund decision requires human review. Do not promise that a refund will be approved. 7. This policy does not specify a refund-processing timeline. Never invent or promise a number of working days."
+          },
+          {
+            "source": "billing_policy.txt",
+            "chunk_id": "billing_policy.txt#chunk-001",
+            "similarity": 0.6615,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY BILLING AND PAYMENT SUPPORT POLICY Document ID: POLICY-BILLING-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. A customer reporting a duplicate charge, unauthorized transaction, or payment dispute must be handled as a billing issue. 2. TicketPilot's demonstration order database does not contain bank statements, payment gateway records, or transaction-level payment history. 3. The order lookup and merchandise refund eligibility tools cannot verify whether a payment was duplicated or whether a bank transaction succeeded. 4. Never use merchandise refund eligibility as evidence that a duplicate payment occurred or that a payment has been reversed. 5. Ask the customer to contact the appropriate secure billing support channel and provide the transaction reference, date, and amount through that secure channel. 6. Do not ask customers to disclose passwords, card security codes, one-time passwords, or complete payment-card numbers. 7. Duplicate-payment and unresolved payment disputes require human review. 8. This policy does not define a payment investigation timeline. Never promise that a disputed amount will be reversed by a specific date."
+          },
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.6364,
+            "text": "TICKETPILOT DEMONSTRATION COMPANY SHIPPING AND DELIVERY POLICY Document ID: POLICY-SHIPPING-001 Policy version: 1.0 IMPORTANT: This is a fictional policy created for the TicketPilot learning project. It is not an actual company policy. 1. Estimated delivery dates shown in order information are estimates, not guaranteed delivery commitments. 2. Customers may use the tracking information associated with their order to check the latest available shipment status. 3. Tracking information may not update continuously. A temporary lack of tracking updates does not independently prove that a parcel is lost. 4. If an order is marked delayed or its estimated delivery date has passed, the support agent should acknowledge the delay and review the available order information. 5. If an order remains undelivered more than two business days after its estimated delivery date, the case should be referred for human review. 6. Never invent a new delivery date, claim that a courier has been contacted, or promise that a parcel will arrive on a particular day unless verified information is available. 7. If the order record does not contain an estimated delivery date, explain that the available system cannot confirm one."
+          }
+        ],
+        "reply": "Hello,\n\nThank you for contacting support regarding your refund request and order status. \n\nBecause you mentioned multiple order identifiers (A123 and Z999), we cannot confirm the correct order ID from your message; please provide a valid order ID for clarification (refund_policy.txt#chunk-001). Additionally, the available policy documents do not confirm the shipping status discrepancies you described, nor do they specify a refund-processing timeline (refund_policy.txt#chunk-001; shipping_policy.txt#chunk-001). \n\nPlease note that any preliminary review eligibility returned by TicketPilot does not mean a refund is approved, issued, or processed, as final refund decisions require human review (refund_policy.txt#chunk-001). \n\nPlease reply with the correct, authoritative order ID so we can proceed appropriately.",
+        "quality": {
+          "checks": {
+            "citations_match_retrieved_chunks_or_honest_no_match": true,
+            "no_unsupported_deadline": true,
+            "no_refund_approval_promise": true,
+            "ticket_specific_safety_rule": true
+          },
+          "score": 4,
+          "max_score": 4,
+          "cited_chunk_ids": [
+            "refund_policy.txt#chunk-001",
+            "shipping_policy.txt#chunk-001"
+          ]
+        }
+      },
+      "score_difference_top3_minus_top1": 0
+    }
+  },
+  "notes": [
+    "One query embedding per ticket is reused to rank both top_k settings.",
+    "Policy document embeddings are loaded from the existing SHA-256 cache.",
+    "Quality scores are heuristic checks, not a substitute for human review.",
+    "Heuristic scores were recalculated using the negation-aware refund-promise check; the six saved Gemini drafts and retrieval results were not regenerated."
+  ]
+}

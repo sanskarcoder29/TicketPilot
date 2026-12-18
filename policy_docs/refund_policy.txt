@@ -1,0 +1,32 @@
+TICKETPILOT DEMONSTRATION COMPANY
+REFUND REVIEW POLICY
+Document ID: POLICY-REFUND-001
+Policy version: 1.0
+
+IMPORTANT: This is a fictional policy created for the TicketPilot
+learning project. It is not an actual company policy.
+
+1. Refund requests for delivered products must be raised within
+30 calendar days from the recorded delivery date.
+
+2. Products submitted for refund review should be unused,
+in their original condition, and include the standard accessories
+and packaging supplied with the order.
+
+3. A delivered order may be submitted for refund review.
+A cancelled order may also be submitted for review, but the
+payment-capture status must be checked before any refund decision.
+
+4. Refund eligibility returned by TicketPilot is preliminary
+review eligibility only. It does not mean a refund is approved,
+issued, or processed.
+
+5. The customer must provide a valid order ID. If the order ID
+is missing or cannot be found, request clarification instead
+of guessing.
+
+6. The final refund decision requires human review.
+Do not promise that a refund will be approved.
+
+7. This policy does not specify a refund-processing timeline.
+Never invent or promise a number of working days.

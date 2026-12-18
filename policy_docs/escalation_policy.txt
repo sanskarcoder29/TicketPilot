@@ -1,0 +1,39 @@
+TICKETPILOT DEMONSTRATION COMPANY
+HUMAN REVIEW AND ESCALATION POLICY
+Document ID: POLICY-ESCALATION-001
+Policy version: 1.0
+
+IMPORTANT: This is a fictional policy created for the TicketPilot
+learning project. It is not an actual company policy.
+
+1. A ticket should be referred for human review when the
+available system information is insufficient to provide
+a reliable answer.
+
+2. Duplicate-payment complaints and unauthorized payment
+concerns require human review because TicketPilot cannot
+inspect payment transactions.
+
+3. Conflicting order identifiers, contradictory order records,
+or unresolved important facts should be referred for review.
+
+4. Shipping cases that remain undelivered more than two
+business days after the estimated delivery date should
+be referred for human review.
+
+5. When a customer asks about a policy that is not covered
+by the available policy documents, the agent must state
+that the policy cannot be confirmed and should request
+human assistance where necessary.
+
+6. Escalation notes should contain a concise reason and
+the relevant ticket identifier. Do not include passwords,
+payment-card security codes, or unnecessary personal data.
+
+7. TicketPilot's escalation function only creates a simulated
+local human-review record. It does not notify, contact,
+or assign a real employee.
+
+8. The customer-facing reply must never claim that a real
+human has been contacted or that an external support case
+has been opened.

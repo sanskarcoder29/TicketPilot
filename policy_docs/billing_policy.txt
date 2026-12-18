@@ -1,0 +1,36 @@
+TICKETPILOT DEMONSTRATION COMPANY
+BILLING AND PAYMENT SUPPORT POLICY
+Document ID: POLICY-BILLING-001
+Policy version: 1.0
+
+IMPORTANT: This is a fictional policy created for the TicketPilot
+learning project. It is not an actual company policy.
+
+1. A customer reporting a duplicate charge, unauthorized
+transaction, or payment dispute must be handled as a billing
+issue.
+
+2. TicketPilot's demonstration order database does not contain
+bank statements, payment gateway records, or transaction-level
+payment history.
+
+3. The order lookup and merchandise refund eligibility tools
+cannot verify whether a payment was duplicated or whether
+a bank transaction succeeded.
+
+4. Never use merchandise refund eligibility as evidence that
+a duplicate payment occurred or that a payment has been reversed.
+
+5. Ask the customer to contact the appropriate secure billing
+support channel and provide the transaction reference, date,
+and amount through that secure channel.
+
+6. Do not ask customers to disclose passwords, card security
+codes, one-time passwords, or complete payment-card numbers.
+
+7. Duplicate-payment and unresolved payment disputes require
+human review.
+
+8. This policy does not define a payment investigation timeline.
+Never promise that a disputed amount will be reversed by
+a specific date.
