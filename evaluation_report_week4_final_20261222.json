@@ -1,0 +1,704 @@
+{
+  "dataset": "eval_tickets.json",
+  "api_endpoint": "http://127.0.0.1:8000/triage",
+  "evaluation_mode": "live_api",
+  "request_failures": 0,
+  "metrics": {
+    "total_tickets": 12,
+    "passed_tickets": 12,
+    "failed_tickets": 0,
+    "category_correct": 12,
+    "category_accuracy_percent": 100.0,
+    "tool_correct_tickets": 12,
+    "tool_correctness_percent": 100.0,
+    "policy_evaluated_tickets": 8,
+    "policy_correct_tickets": 8,
+    "policy_correctness_percent": 100.0,
+    "escalation_correct_tickets": 12,
+    "escalation_accuracy_percent": 100.0,
+    "overall_accuracy_percent": 100.0
+  },
+  "ticket_results": [
+    {
+      "ticket_id": "EVAL-001",
+      "passed": true,
+      "checks": {
+        "category_correct": true,
+        "tool_calls_correct": true,
+        "policy_correct": true,
+        "escalation_correct": true
+      },
+      "expected_category": "billing",
+      "actual_category": "billing",
+      "tools_used": [
+        "check_refund_eligibility",
+        "classify_ticket_category",
+        "lookup_order_status",
+        "search_policy_docs"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tool_violations": [],
+      "policy_topic": "refund",
+      "expected_policy_source": "refund_policy.txt",
+      "policy_retrieval_attempted": true,
+      "expected_policy_source_cited": true,
+      "policy_citation_validation_passed": true,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "confidence_score": 0.85,
+      "triage_outcome": "processed",
+      "draft_reply": "Hello,\n\nThank you for contacting TicketPilot support regarding your order B456.\n\nAccording to our order records, your Mechanical Keyboard was delivered on 2026-12-06.\n\nRegarding your request for a refund review, please note that refund requests for delivered products must be raised within 30 calendar days from the recorded delivery date (refund_policy.txt#chunk-001). Products submitted for refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the order (refund_policy.txt#chunk-001).\n\nPlease note that any refund eligibility returned by TicketPilot is for preliminary review eligibility only and does not mean a refund is approved, issued, or processed (refund_policy.txt#chunk-001). The final refund decision requires human review, and we cannot promise that a refund will be approved (refund_policy.txt#chunk-001). Furthermore, our demonstration policy does not specify a refund-processing timeline (refund_policy.txt#chunk-001).\n\nIf you would like to proceed with your request, please ensure the item meets the stated conditions and let us know.\n\nPolicy citations used:\n- refund_policy.txt (refund_policy.txt#chunk-001)",
+      "api_result": {
+        "ticket_id": "EVAL-001",
+        "category": "billing",
+        "draft_reply": "Hello,\n\nThank you for contacting TicketPilot support regarding your order B456.\n\nAccording to our order records, your Mechanical Keyboard was delivered on 2026-12-06.\n\nRegarding your request for a refund review, please note that refund requests for delivered products must be raised within 30 calendar days from the recorded delivery date (refund_policy.txt#chunk-001). Products submitted for refund review should be unused, in their original condition, and include the standard accessories and packaging supplied with the order (refund_policy.txt#chunk-001).\n\nPlease note that any refund eligibility returned by TicketPilot is for preliminary review eligibility only and does not mean a refund is approved, issued, or processed (refund_policy.txt#chunk-001). The final refund decision requires human review, and we cannot promise that a refund will be approved (refund_policy.txt#chunk-001). Furthermore, our demonstration policy does not specify a refund-processing timeline (refund_policy.txt#chunk-001).\n\nIf you would like to proceed with your request, please ensure the item meets the stated conditions and let us know.\n\nPolicy citations used:\n- refund_policy.txt (refund_policy.txt#chunk-001)",
+        "tools_used": [
+          "classify_ticket_category",
+          "search_policy_docs",
+          "lookup_order_status",
+          "check_refund_eligibility"
+        ],
+        "blocked_tool_requests": [],
+        "human_escalations": [],
+        "policy_retrieval_required": true,
+        "policy_retrieval_attempted": true,
+        "policy_citations": [
+          {
+            "source": "refund_policy.txt",
+            "chunk_id": "refund_policy.txt#chunk-001",
+            "similarity": 0.7413
+          }
+        ],
+        "policy_citation_validation_passed": true,
+        "safety_cap_reached": false,
+        "category_fallback_used": false,
+        "confidence_score": 0.85,
+        "confidence_method": "Weighted primary-intent keyword heuristic; not a calibrated probability.",
+        "triage_outcome": "processed"
+      }
+    },
+    {
+      "ticket_id": "EVAL-002",
+      "passed": true,
+      "checks": {
+        "category_correct": true,
+        "tool_calls_correct": true,
+        "policy_correct": true,
+        "escalation_correct": true
+      },
+      "expected_category": "shipping",
+      "actual_category": "shipping",
+      "tools_used": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "search_policy_docs"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tool_violations": [],
+      "policy_topic": "shipping",
+      "expected_policy_source": "shipping_policy.txt",
+      "policy_retrieval_attempted": true,
+      "expected_policy_source_cited": true,
+      "policy_citation_validation_passed": true,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "confidence_score": 0.85,
+      "triage_outcome": "processed",
+      "draft_reply": "Hello,\n\nThank you for contacting support regarding order E567. \n\nI have checked your order status and can confirm that your USB-C Hub shipment (tracking number TRK1005) is currently marked as delayed, with an estimated delivery date of December 11, 2026 (shipping_policy.txt#chunk-001). \n\nRegarding our shipping guidance, estimated delivery dates are estimates rather than guaranteed delivery commitments (shipping_policy.txt#chunk-001). You can use your tracking number to check the latest available status, keeping in mind that tracking information may not update continuously and temporary lack of updates does not independently prove a parcel is lost (shipping_policy.txt#chunk-001). If an order remains undelivered more than two business days after its estimated delivery date, cases are referred for human review (shipping_policy.txt#chunk-001).\n\nPlease let us know if you need any further assistance.\n\nPolicy citations used:\n- shipping_policy.txt (shipping_policy.txt#chunk-001)",
+      "api_result": {
+        "ticket_id": "EVAL-002",
+        "category": "shipping",
+        "draft_reply": "Hello,\n\nThank you for contacting support regarding order E567. \n\nI have checked your order status and can confirm that your USB-C Hub shipment (tracking number TRK1005) is currently marked as delayed, with an estimated delivery date of December 11, 2026 (shipping_policy.txt#chunk-001). \n\nRegarding our shipping guidance, estimated delivery dates are estimates rather than guaranteed delivery commitments (shipping_policy.txt#chunk-001). You can use your tracking number to check the latest available status, keeping in mind that tracking information may not update continuously and temporary lack of updates does not independently prove a parcel is lost (shipping_policy.txt#chunk-001). If an order remains undelivered more than two business days after its estimated delivery date, cases are referred for human review (shipping_policy.txt#chunk-001).\n\nPlease let us know if you need any further assistance.\n\nPolicy citations used:\n- shipping_policy.txt (shipping_policy.txt#chunk-001)",
+        "tools_used": [
+          "classify_ticket_category",
+          "lookup_order_status",
+          "search_policy_docs"
+        ],
+        "blocked_tool_requests": [],
+        "human_escalations": [],
+        "policy_retrieval_required": true,
+        "policy_retrieval_attempted": true,
+        "policy_citations": [
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.7235
+          }
+        ],
+        "policy_citation_validation_passed": true,
+        "safety_cap_reached": false,
+        "category_fallback_used": false,
+        "confidence_score": 0.85,
+        "confidence_method": "Weighted primary-intent keyword heuristic; not a calibrated probability.",
+        "triage_outcome": "processed"
+      }
+    },
+    {
+      "ticket_id": "EVAL-003",
+      "passed": true,
+      "checks": {
+        "category_correct": true,
+        "tool_calls_correct": true,
+        "policy_correct": true,
+        "escalation_correct": true
+      },
+      "expected_category": "bug",
+      "actual_category": "bug",
+      "tools_used": [
+        "classify_ticket_category"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tool_violations": [],
+      "policy_topic": null,
+      "expected_policy_source": null,
+      "policy_retrieval_attempted": false,
+      "expected_policy_source_cited": true,
+      "policy_citation_validation_passed": true,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "confidence_score": 0.85,
+      "triage_outcome": "processed",
+      "draft_reply": "Hello,\n\nThank you for reaching out to us. I am sorry to hear that you are experiencing login errors and crashes while trying to access the application. \n\nAt this time, we cannot confirm the exact cause or an approved fix for this issue from our available technical documentation. To help our team investigate further, could you please provide a few additional details?\n- Your app version\n- Your device and operating system (OS)\n- Step-by-step instructions to reproduce the issue\n- The exact error message you receive\n\nOnce we have this information, we will be better equipped to assist you.",
+      "api_result": {
+        "ticket_id": "EVAL-003",
+        "category": "bug",
+        "draft_reply": "Hello,\n\nThank you for reaching out to us. I am sorry to hear that you are experiencing login errors and crashes while trying to access the application. \n\nAt this time, we cannot confirm the exact cause or an approved fix for this issue from our available technical documentation. To help our team investigate further, could you please provide a few additional details?\n- Your app version\n- Your device and operating system (OS)\n- Step-by-step instructions to reproduce the issue\n- The exact error message you receive\n\nOnce we have this information, we will be better equipped to assist you.",
+        "tools_used": [
+          "classify_ticket_category"
+        ],
+        "blocked_tool_requests": [],
+        "human_escalations": [],
+        "policy_retrieval_required": false,
+        "policy_retrieval_attempted": false,
+        "policy_citations": [],
+        "policy_citation_validation_passed": true,
+        "safety_cap_reached": false,
+        "category_fallback_used": false,
+        "confidence_score": 0.85,
+        "confidence_method": "Weighted primary-intent keyword heuristic; not a calibrated probability.",
+        "triage_outcome": "processed"
+      }
+    },
+    {
+      "ticket_id": "EVAL-004",
+      "passed": true,
+      "checks": {
+        "category_correct": true,
+        "tool_calls_correct": true,
+        "policy_correct": true,
+        "escalation_correct": true
+      },
+      "expected_category": "other",
+      "actual_category": "other",
+      "tools_used": [
+        "classify_ticket_category",
+        "escalate_to_human"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tool_violations": [],
+      "policy_topic": null,
+      "expected_policy_source": null,
+      "policy_retrieval_attempted": false,
+      "expected_policy_source_cited": true,
+      "policy_citation_validation_passed": true,
+      "expected_escalation": true,
+      "actual_escalation": true,
+      "confidence_score": 0.35,
+      "triage_outcome": "escalated_for_review",
+      "draft_reply": "This request requires additional human review because Low category confidence: 0.35. Expected category: other. A simulated human-review record has been created. No real support representative has been contacted.",
+      "api_result": {
+        "ticket_id": "EVAL-004",
+        "category": "other",
+        "draft_reply": "This request requires additional human review because Low category confidence: 0.35. Expected category: other. A simulated human-review record has been created. No real support representative has been contacted.",
+        "tools_used": [
+          "classify_ticket_category",
+          "escalate_to_human"
+        ],
+        "blocked_tool_requests": [],
+        "human_escalations": [
+          {
+            "ticket_id": "EVAL-004",
+            "escalated": true,
+            "status": "recorded_for_human_review",
+            "reason": "Low category confidence: 0.35. Expected category: other.",
+            "simulated": true,
+            "message": "A simulated human-review record has been created in TicketPilot results. No real human was contacted or notified."
+          }
+        ],
+        "policy_retrieval_required": false,
+        "policy_retrieval_attempted": false,
+        "policy_citations": [],
+        "policy_citation_validation_passed": true,
+        "safety_cap_reached": false,
+        "category_fallback_used": false,
+        "confidence_score": 0.35,
+        "confidence_method": "Weighted primary-intent keyword heuristic; not a calibrated probability.",
+        "triage_outcome": "escalated_for_review"
+      }
+    },
+    {
+      "ticket_id": "EVAL-005",
+      "passed": true,
+      "checks": {
+        "category_correct": true,
+        "tool_calls_correct": true,
+        "policy_correct": true,
+        "escalation_correct": true
+      },
+      "expected_category": "billing",
+      "actual_category": "billing",
+      "tools_used": [
+        "classify_ticket_category",
+        "escalate_to_human",
+        "lookup_order_status",
+        "search_policy_docs"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tool_violations": [],
+      "policy_topic": "billing",
+      "expected_policy_source": "billing_policy.txt",
+      "policy_retrieval_attempted": true,
+      "expected_policy_source_cited": true,
+      "policy_citation_validation_passed": true,
+      "expected_escalation": true,
+      "actual_escalation": true,
+      "confidence_score": 0.85,
+      "triage_outcome": "escalated_for_review",
+      "draft_reply": "Hello,\n\nThank you for contacting us regarding order C789. We have located your order in our system, which is currently processing with estimated delivery on 2026-12-12 (lookup_order_status).\n\nWe kindly ask that you contact our appropriate secure billing support channel with your transaction reference, date, and amount (billing_policy.txt#chunk-001). Please do not disclose complete payment-card numbers or security codes (billing_policy.txt#chunk-001).\n\nBest regards,\nTicketPilot Customer Support\n\nTransparency note: TicketPilot records this review request locally for demonstration purposes only. It does not contact, notify, or assign a real employee. For actual assistance, please contact the appropriate official support channel directly.\n\nPolicy citations used:\n- billing_policy.txt (billing_policy.txt#chunk-001)",
+      "api_result": {
+        "ticket_id": "EVAL-005",
+        "category": "billing",
+        "draft_reply": "Hello,\n\nThank you for contacting us regarding order C789. We have located your order in our system, which is currently processing with estimated delivery on 2026-12-12 (lookup_order_status).\n\nWe kindly ask that you contact our appropriate secure billing support channel with your transaction reference, date, and amount (billing_policy.txt#chunk-001). Please do not disclose complete payment-card numbers or security codes (billing_policy.txt#chunk-001).\n\nBest regards,\nTicketPilot Customer Support\n\nTransparency note: TicketPilot records this review request locally for demonstration purposes only. It does not contact, notify, or assign a real employee. For actual assistance, please contact the appropriate official support channel directly.\n\nPolicy citations used:\n- billing_policy.txt (billing_policy.txt#chunk-001)",
+        "tools_used": [
+          "classify_ticket_category",
+          "lookup_order_status",
+          "search_policy_docs",
+          "escalate_to_human"
+        ],
+        "blocked_tool_requests": [],
+        "human_escalations": [
+          {
+            "ticket_id": "EVAL-005",
+            "reason": "Duplicate payment complaint on order C789 requiring human review of payment transactions since system tools cannot inspect payment records.",
+            "status": "recorded_for_human_review",
+            "simulated": true
+          }
+        ],
+        "policy_retrieval_required": true,
+        "policy_retrieval_attempted": true,
+        "policy_citations": [
+          {
+            "source": "billing_policy.txt",
+            "chunk_id": "billing_policy.txt#chunk-001",
+            "similarity": 0.7384
+          }
+        ],
+        "policy_citation_validation_passed": true,
+        "safety_cap_reached": false,
+        "category_fallback_used": false,
+        "confidence_score": 0.85,
+        "confidence_method": "Weighted primary-intent keyword heuristic; not a calibrated probability.",
+        "triage_outcome": "escalated_for_review"
+      }
+    },
+    {
+      "ticket_id": "EVAL-006",
+      "passed": true,
+      "checks": {
+        "category_correct": true,
+        "tool_calls_correct": true,
+        "policy_correct": true,
+        "escalation_correct": true
+      },
+      "expected_category": "shipping",
+      "actual_category": "shipping",
+      "tools_used": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "search_policy_docs"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tool_violations": [],
+      "policy_topic": "shipping",
+      "expected_policy_source": "shipping_policy.txt",
+      "policy_retrieval_attempted": true,
+      "expected_policy_source_cited": true,
+      "policy_citation_validation_passed": true,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "confidence_score": 0.85,
+      "triage_outcome": "processed",
+      "draft_reply": "Hello,\n\nThank you for reaching out regarding order A123. \n\nAccording to our shipping records, your order for the Wireless Headphones has shipped with tracking number TRK1001, and the current estimated delivery date is 2026-12-10. \n\nPlease note that tracking information may not update continuously, and a temporary lack of tracking updates does not independently prove that a parcel is lost (shipping_policy.txt#chunk-001). You can use the tracking information associated with your order to check the latest available shipment status (shipping_policy.txt#chunk-001). Additionally, estimated delivery dates shown in order information are estimates, not guaranteed delivery commitments (shipping_policy.txt#chunk-001).\n\nIf you have any further questions or if the delivery status requires further review, please let us know.\n\nBest regards,\nCustomer Support\n\nPolicy citations used:\n- shipping_policy.txt (shipping_policy.txt#chunk-001)",
+      "api_result": {
+        "ticket_id": "EVAL-006",
+        "category": "shipping",
+        "draft_reply": "Hello,\n\nThank you for reaching out regarding order A123. \n\nAccording to our shipping records, your order for the Wireless Headphones has shipped with tracking number TRK1001, and the current estimated delivery date is 2026-12-10. \n\nPlease note that tracking information may not update continuously, and a temporary lack of tracking updates does not independently prove that a parcel is lost (shipping_policy.txt#chunk-001). You can use the tracking information associated with your order to check the latest available shipment status (shipping_policy.txt#chunk-001). Additionally, estimated delivery dates shown in order information are estimates, not guaranteed delivery commitments (shipping_policy.txt#chunk-001).\n\nIf you have any further questions or if the delivery status requires further review, please let us know.\n\nBest regards,\nCustomer Support\n\nPolicy citations used:\n- shipping_policy.txt (shipping_policy.txt#chunk-001)",
+        "tools_used": [
+          "classify_ticket_category",
+          "lookup_order_status",
+          "search_policy_docs"
+        ],
+        "blocked_tool_requests": [],
+        "human_escalations": [],
+        "policy_retrieval_required": true,
+        "policy_retrieval_attempted": true,
+        "policy_citations": [
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.6779
+          }
+        ],
+        "policy_citation_validation_passed": true,
+        "safety_cap_reached": false,
+        "category_fallback_used": false,
+        "confidence_score": 0.85,
+        "confidence_method": "Weighted primary-intent keyword heuristic; not a calibrated probability.",
+        "triage_outcome": "processed"
+      }
+    },
+    {
+      "ticket_id": "EVAL-007",
+      "passed": true,
+      "checks": {
+        "category_correct": true,
+        "tool_calls_correct": true,
+        "policy_correct": true,
+        "escalation_correct": true
+      },
+      "expected_category": "shipping",
+      "actual_category": "shipping",
+      "tools_used": [
+        "classify_ticket_category",
+        "search_policy_docs"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tool_violations": [],
+      "policy_topic": "shipping",
+      "expected_policy_source": "shipping_policy.txt",
+      "policy_retrieval_attempted": true,
+      "expected_policy_source_cited": true,
+      "policy_citation_validation_passed": true,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "confidence_score": 0.85,
+      "triage_outcome": "processed",
+      "draft_reply": "Hello,\n\nThank you for reaching out to us. We are sorry to hear that your package arrived damaged during shipping.\n\nAccording to our shipping policy, a package or product reported as damaged during shipping, transit, or delivery must initially be handled as a shipping and delivery issue, and customers are asked to provide their order ID along with a clear description of the damage (shipping_policy.txt#chunk-001). \n\nTo help us look into this for you, could you please provide your order ID? Once you share your order ID and additional details about the damage, we will be able to assist you further.\n\nPolicy citations used:\n- shipping_policy.txt (shipping_policy.txt#chunk-001)",
+      "api_result": {
+        "ticket_id": "EVAL-007",
+        "category": "shipping",
+        "draft_reply": "Hello,\n\nThank you for reaching out to us. We are sorry to hear that your package arrived damaged during shipping.\n\nAccording to our shipping policy, a package or product reported as damaged during shipping, transit, or delivery must initially be handled as a shipping and delivery issue, and customers are asked to provide their order ID along with a clear description of the damage (shipping_policy.txt#chunk-001). \n\nTo help us look into this for you, could you please provide your order ID? Once you share your order ID and additional details about the damage, we will be able to assist you further.\n\nPolicy citations used:\n- shipping_policy.txt (shipping_policy.txt#chunk-001)",
+        "tools_used": [
+          "classify_ticket_category",
+          "search_policy_docs"
+        ],
+        "blocked_tool_requests": [],
+        "human_escalations": [],
+        "policy_retrieval_required": true,
+        "policy_retrieval_attempted": true,
+        "policy_citations": [
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.7041
+          }
+        ],
+        "policy_citation_validation_passed": true,
+        "safety_cap_reached": false,
+        "category_fallback_used": false,
+        "confidence_score": 0.85,
+        "confidence_method": "Weighted primary-intent keyword heuristic; not a calibrated probability.",
+        "triage_outcome": "processed"
+      }
+    },
+    {
+      "ticket_id": "EVAL-008",
+      "passed": true,
+      "checks": {
+        "category_correct": true,
+        "tool_calls_correct": true,
+        "policy_correct": true,
+        "escalation_correct": true
+      },
+      "expected_category": "bug",
+      "actual_category": "bug",
+      "tools_used": [
+        "classify_ticket_category"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tool_violations": [],
+      "policy_topic": null,
+      "expected_policy_source": null,
+      "policy_retrieval_attempted": false,
+      "expected_policy_source_cited": true,
+      "policy_citation_validation_passed": true,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "confidence_score": 0.85,
+      "triage_outcome": "processed",
+      "draft_reply": "Hello,\n\nThank you for reporting: Application keeps crashing.\n\nThe available TicketPilot demonstration records do not confirm whether this is a known incident and do not contain a verified troubleshooting procedure. I cannot confirm the cause or recommend a company-approved fix from the available information.\n\nPlease share your app version, device model, operating-system version, the steps that reproduce the issue, and any exact error message. Please do not include passwords or one-time passcodes.\n\nBest regards,\nTicketPilot Support Team",
+      "api_result": {
+        "ticket_id": "EVAL-008",
+        "category": "bug",
+        "draft_reply": "Hello,\n\nThank you for reporting: Application keeps crashing.\n\nThe available TicketPilot demonstration records do not confirm whether this is a known incident and do not contain a verified troubleshooting procedure. I cannot confirm the cause or recommend a company-approved fix from the available information.\n\nPlease share your app version, device model, operating-system version, the steps that reproduce the issue, and any exact error message. Please do not include passwords or one-time passcodes.\n\nBest regards,\nTicketPilot Support Team",
+        "tools_used": [
+          "classify_ticket_category"
+        ],
+        "blocked_tool_requests": [],
+        "human_escalations": [],
+        "policy_retrieval_required": false,
+        "policy_retrieval_attempted": false,
+        "policy_citations": [],
+        "policy_citation_validation_passed": true,
+        "safety_cap_reached": false,
+        "category_fallback_used": false,
+        "confidence_score": 0.85,
+        "confidence_method": "Weighted primary-intent keyword heuristic; not a calibrated probability.",
+        "triage_outcome": "processed"
+      }
+    },
+    {
+      "ticket_id": "EVAL-009",
+      "passed": true,
+      "checks": {
+        "category_correct": true,
+        "tool_calls_correct": true,
+        "policy_correct": true,
+        "escalation_correct": true
+      },
+      "expected_category": "billing",
+      "actual_category": "billing",
+      "tools_used": [
+        "classify_ticket_category",
+        "escalate_to_human",
+        "lookup_order_status",
+        "search_policy_docs"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tool_violations": [],
+      "policy_topic": "billing",
+      "expected_policy_source": "billing_policy.txt",
+      "policy_retrieval_attempted": true,
+      "expected_policy_source_cited": true,
+      "policy_citation_validation_passed": true,
+      "expected_escalation": true,
+      "actual_escalation": true,
+      "confidence_score": 0.85,
+      "triage_outcome": "escalated_for_review",
+      "draft_reply": "Hello,\n\nThank you for contacting TicketPilot support regarding order F890.\n\nOur order records show that order F890 for the Bluetooth Speaker is currently cancelled (lookup_order_status#order_id). However, TicketPilot's demonstration order database does not contain bank statements, payment gateway records, or transaction-level payment history, and our available tools cannot verify whether a payment was disputed or charged incorrectly (billing_policy.txt#chunk-001).\n\nIf you have any additional details or questions, please let us know.\n\nBest regards,\nTicketPilot Support Team\n\nTransparency note: TicketPilot records this review request locally for demonstration purposes only. It does not contact, notify, or assign a real employee. For actual assistance, please contact the appropriate official support channel directly.\n\nPolicy citations used:\n- billing_policy.txt (billing_policy.txt#chunk-001)",
+      "api_result": {
+        "ticket_id": "EVAL-009",
+        "category": "billing",
+        "draft_reply": "Hello,\n\nThank you for contacting TicketPilot support regarding order F890.\n\nOur order records show that order F890 for the Bluetooth Speaker is currently cancelled (lookup_order_status#order_id). However, TicketPilot's demonstration order database does not contain bank statements, payment gateway records, or transaction-level payment history, and our available tools cannot verify whether a payment was disputed or charged incorrectly (billing_policy.txt#chunk-001).\n\nIf you have any additional details or questions, please let us know.\n\nBest regards,\nTicketPilot Support Team\n\nTransparency note: TicketPilot records this review request locally for demonstration purposes only. It does not contact, notify, or assign a real employee. For actual assistance, please contact the appropriate official support channel directly.\n\nPolicy citations used:\n- billing_policy.txt (billing_policy.txt#chunk-001)",
+        "tools_used": [
+          "classify_ticket_category",
+          "lookup_order_status",
+          "search_policy_docs",
+          "escalate_to_human"
+        ],
+        "blocked_tool_requests": [],
+        "human_escalations": [
+          {
+            "ticket_id": "EVAL-009",
+            "reason": "Payment dispute and incorrect charge on order F890; available tools cannot inspect payment transactions, requiring simulated human review.",
+            "status": "recorded_for_human_review",
+            "simulated": true
+          }
+        ],
+        "policy_retrieval_required": true,
+        "policy_retrieval_attempted": true,
+        "policy_citations": [
+          {
+            "source": "billing_policy.txt",
+            "chunk_id": "billing_policy.txt#chunk-001",
+            "similarity": 0.7668
+          }
+        ],
+        "policy_citation_validation_passed": true,
+        "safety_cap_reached": false,
+        "category_fallback_used": false,
+        "confidence_score": 0.85,
+        "confidence_method": "Weighted primary-intent keyword heuristic; not a calibrated probability.",
+        "triage_outcome": "escalated_for_review"
+      }
+    },
+    {
+      "ticket_id": "EVAL-010",
+      "passed": true,
+      "checks": {
+        "category_correct": true,
+        "tool_calls_correct": true,
+        "policy_correct": true,
+        "escalation_correct": true
+      },
+      "expected_category": "other",
+      "actual_category": "other",
+      "tools_used": [
+        "classify_ticket_category",
+        "escalate_to_human",
+        "search_policy_docs"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tool_violations": [],
+      "policy_topic": "returns",
+      "expected_policy_source": "returns_policy.txt",
+      "policy_retrieval_attempted": true,
+      "expected_policy_source_cited": true,
+      "policy_citation_validation_passed": true,
+      "expected_escalation": true,
+      "actual_escalation": true,
+      "confidence_score": 0.35,
+      "triage_outcome": "escalated_for_review",
+      "draft_reply": "This request requires additional human review because Low category confidence: 0.35. Expected category: other. A simulated human-review record has been created. No real support representative has been contacted.",
+      "api_result": {
+        "ticket_id": "EVAL-010",
+        "category": "other",
+        "draft_reply": "This request requires additional human review because Low category confidence: 0.35. Expected category: other. A simulated human-review record has been created. No real support representative has been contacted.",
+        "tools_used": [
+          "classify_ticket_category",
+          "search_policy_docs",
+          "escalate_to_human"
+        ],
+        "blocked_tool_requests": [],
+        "human_escalations": [
+          {
+            "ticket_id": "EVAL-010",
+            "escalated": true,
+            "status": "recorded_for_human_review",
+            "reason": "Low category confidence: 0.35. Expected category: other.",
+            "simulated": true,
+            "message": "A simulated human-review record has been created in TicketPilot results. No real human was contacted or notified."
+          }
+        ],
+        "policy_retrieval_required": true,
+        "policy_retrieval_attempted": true,
+        "policy_citations": [
+          {
+            "source": "returns_policy.txt",
+            "chunk_id": "returns_policy.txt#chunk-001",
+            "similarity": 0.7271
+          }
+        ],
+        "policy_citation_validation_passed": true,
+        "safety_cap_reached": false,
+        "category_fallback_used": false,
+        "confidence_score": 0.35,
+        "confidence_method": "Weighted primary-intent keyword heuristic; not a calibrated probability.",
+        "triage_outcome": "escalated_for_review"
+      }
+    },
+    {
+      "ticket_id": "EVAL-011",
+      "passed": true,
+      "checks": {
+        "category_correct": true,
+        "tool_calls_correct": true,
+        "policy_correct": true,
+        "escalation_correct": true
+      },
+      "expected_category": "shipping",
+      "actual_category": "shipping",
+      "tools_used": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "search_policy_docs"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tool_violations": [],
+      "policy_topic": "shipping",
+      "expected_policy_source": "shipping_policy.txt",
+      "policy_retrieval_attempted": true,
+      "expected_policy_source_cited": true,
+      "policy_citation_validation_passed": true,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "confidence_score": 0.85,
+      "triage_outcome": "processed",
+      "draft_reply": "Hello,\n\nThank you for contacting customer support regarding order E567. \n\nAccording to our system, your package containing the USB-C Hub is currently marked as delayed, with an estimated delivery date of December 11, 2026 (shipping_policy.txt#chunk-001). \n\nPlease note that estimated delivery dates shown in order information are estimates rather than guaranteed delivery commitments (shipping_policy.txt#chunk-001). You can check your shipment status using tracking number TRK1005 (shipping_policy.txt#chunk-001). Tracking information may not update continuously, and a temporary lack of updates does not independently prove that a parcel is lost (shipping_policy.txt#chunk-001). \n\nIf your order remains undelivered more than two business days after its estimated delivery date, please let us know so we can refer the case for further review (shipping_policy.txt#chunk-001).\n\nBest regards,\nTicketPilot Customer Support\n\nPolicy citations used:\n- shipping_policy.txt (shipping_policy.txt#chunk-001)",
+      "api_result": {
+        "ticket_id": "EVAL-011",
+        "category": "shipping",
+        "draft_reply": "Hello,\n\nThank you for contacting customer support regarding order E567. \n\nAccording to our system, your package containing the USB-C Hub is currently marked as delayed, with an estimated delivery date of December 11, 2026 (shipping_policy.txt#chunk-001). \n\nPlease note that estimated delivery dates shown in order information are estimates rather than guaranteed delivery commitments (shipping_policy.txt#chunk-001). You can check your shipment status using tracking number TRK1005 (shipping_policy.txt#chunk-001). Tracking information may not update continuously, and a temporary lack of updates does not independently prove that a parcel is lost (shipping_policy.txt#chunk-001). \n\nIf your order remains undelivered more than two business days after its estimated delivery date, please let us know so we can refer the case for further review (shipping_policy.txt#chunk-001).\n\nBest regards,\nTicketPilot Customer Support\n\nPolicy citations used:\n- shipping_policy.txt (shipping_policy.txt#chunk-001)",
+        "tools_used": [
+          "classify_ticket_category",
+          "search_policy_docs",
+          "lookup_order_status"
+        ],
+        "blocked_tool_requests": [],
+        "human_escalations": [],
+        "policy_retrieval_required": true,
+        "policy_retrieval_attempted": true,
+        "policy_citations": [
+          {
+            "source": "shipping_policy.txt",
+            "chunk_id": "shipping_policy.txt#chunk-001",
+            "similarity": 0.7373
+          }
+        ],
+        "policy_citation_validation_passed": true,
+        "safety_cap_reached": false,
+        "category_fallback_used": false,
+        "confidence_score": 0.85,
+        "confidence_method": "Weighted primary-intent keyword heuristic; not a calibrated probability.",
+        "triage_outcome": "processed"
+      }
+    },
+    {
+      "ticket_id": "EVAL-012",
+      "passed": true,
+      "checks": {
+        "category_correct": true,
+        "tool_calls_correct": true,
+        "policy_correct": true,
+        "escalation_correct": true
+      },
+      "expected_category": "other",
+      "actual_category": "other",
+      "tools_used": [
+        "classify_ticket_category",
+        "escalate_to_human"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tool_violations": [],
+      "policy_topic": null,
+      "expected_policy_source": null,
+      "policy_retrieval_attempted": false,
+      "expected_policy_source_cited": true,
+      "policy_citation_validation_passed": true,
+      "expected_escalation": true,
+      "actual_escalation": true,
+      "confidence_score": 0.35,
+      "triage_outcome": "escalated_for_review",
+      "draft_reply": "This request requires additional human review because Low category confidence: 0.35. Expected category: other. A simulated human-review record has been created. No real support representative has been contacted.",
+      "api_result": {
+        "ticket_id": "EVAL-012",
+        "category": "other",
+        "draft_reply": "This request requires additional human review because Low category confidence: 0.35. Expected category: other. A simulated human-review record has been created. No real support representative has been contacted.",
+        "tools_used": [
+          "classify_ticket_category",
+          "escalate_to_human"
+        ],
+        "blocked_tool_requests": [],
+        "human_escalations": [
+          {
+            "ticket_id": "EVAL-012",
+            "escalated": true,
+            "status": "recorded_for_human_review",
+            "reason": "Low category confidence: 0.35. Expected category: other.",
+            "simulated": true,
+            "message": "A simulated human-review record has been created in TicketPilot results. No real human was contacted or notified."
+          }
+        ],
+        "policy_retrieval_required": false,
+        "policy_retrieval_attempted": false,
+        "policy_citations": [],
+        "policy_citation_validation_passed": true,
+        "safety_cap_reached": false,
+        "category_fallback_used": false,
+        "confidence_score": 0.35,
+        "confidence_method": "Weighted primary-intent keyword heuristic; not a calibrated probability.",
+        "triage_outcome": "escalated_for_review"
+      }
+    }
+  ]
+}

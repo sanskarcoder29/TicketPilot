@@ -30,3 +30,13 @@ particular day unless verified information is available.
 
 7. If the order record does not contain an estimated delivery
 date, explain that the available system cannot confirm one.
+
+8. A package or product reported as damaged during shipping,
+transit, or delivery must initially be handled as a shipping
+and delivery issue. Ask the customer for the order ID and a
+clear description of the damage. If the support channel permits,
+the customer may provide photographs of the outer package and
+the damaged item. This demonstration policy does not define a
+replacement, refund, compensation, collection, or pickup process
+for damaged deliveries. Do not promise any of these outcomes;
+explain that the available shipping policy cannot confirm them.

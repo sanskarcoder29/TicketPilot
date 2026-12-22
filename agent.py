@@ -1022,29 +1022,51 @@ def summarize_policy_retrieval(
             "error": "Retrieval returned an unexpected response format.",
         }
 
+    # Prefer the retriever's explicit citation list. Some tool wrappers can
+    # return an empty list while still including valid retrieved results, so
+    # fall back to result metadata when the explicit list is empty or invalid.
     citations = tool_result.get("citations")
     if not isinstance(citations, list):
         citations = []
-        for item in tool_result.get("results", []):
-            if isinstance(item, dict):
-                citations.append({
-                    "source": item.get("source"),
-                    "chunk_id": item.get("chunk_id"),
-                    "similarity": item.get("similarity"),
-                })
 
     normalized_citations = []
-    for citation in citations:
+    seen_citations: set[tuple[str, str]] = set()
+
+    def add_normalized_citation(citation: Any) -> None:
         if not isinstance(citation, dict):
-            continue
+            return
+
         source = citation.get("source")
         chunk_id = citation.get("chunk_id")
-        if isinstance(source, str) and isinstance(chunk_id, str):
-            normalized_citations.append({
-                "source": source,
-                "chunk_id": chunk_id,
-                "similarity": citation.get("similarity"),
-            })
+
+        if (
+            not isinstance(source, str)
+            or not source.strip()
+            or not isinstance(chunk_id, str)
+            or not chunk_id.strip()
+        ):
+            return
+
+        key = (source.strip(), chunk_id.strip())
+        if key in seen_citations:
+            return
+
+        seen_citations.add(key)
+        normalized_citations.append({
+            "source": key[0],
+            "chunk_id": key[1],
+            "similarity": citation.get("similarity"),
+        })
+
+    for citation in citations:
+        add_normalized_citation(citation)
+
+    # Do not lose traceable source metadata merely because the `citations`
+    # field exists but is empty. Only copy source/chunk IDs actually returned
+    # by the retrieval tool; never manufacture citation identifiers.
+    if not normalized_citations:
+        for item in tool_result.get("results", []):
+            add_normalized_citation(item)
 
     retrieved_chunks = []
     for item in tool_result.get("results", []):
@@ -1174,6 +1196,192 @@ def extract_cited_policy_citations(
         for citation in retrieved
         if citation["chunk_id"] in body
     ]
+
+
+def build_safe_policy_decline_reply(
+    ticket: dict[str, Any],
+) -> str:
+    """Create a safe reply when required policy evidence cannot be cited."""
+    subject = str(ticket.get("subject", "your request")).strip()
+    if not subject:
+        subject = "your request"
+
+    if is_payment_transaction_issue(ticket):
+        return (
+            "Hello,\n\n"
+            f"Thank you for contacting support about: {subject}.\n\n"
+            "The available TicketPilot tools cannot inspect payment transactions "
+            "or verify whether a duplicate charge occurred. I also cannot confirm "
+            "a billing-policy outcome from the policy evidence retrieved for this "
+            "request. Please contact the appropriate secure billing-support "
+            "channel with the transaction reference, date, and amount so the "
+            "payment details can be reviewed.\n\n"
+            "Best regards,\nTicketPilot Support Team"
+        )
+
+    return (
+        "Hello,\n\n"
+        f"Thank you for contacting support about: {subject}.\n\n"
+        "I cannot confirm the requested policy details from the available "
+        "policy evidence. I do not want to guess or provide an unsupported "
+        "policy commitment. Please contact the appropriate official support "
+        "channel for confirmation.\n\n"
+        "Best regards,\nTicketPilot Support Team"
+    )
+
+
+def build_policy_citation_repair_message(
+    ticket: dict[str, Any],
+    draft_reply: str,
+    policy_retrievals: list[dict[str, Any]],
+) -> str:
+    """Build a constrained evidence-only request to repair missing citations."""
+    evidence: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+
+    for retrieval in policy_retrievals:
+        if not isinstance(retrieval, dict) or not retrieval.get("found"):
+            continue
+
+        for chunk in retrieval.get("retrieved_chunks", []):
+            if not isinstance(chunk, dict):
+                continue
+
+            source = chunk.get("source")
+            chunk_id = chunk.get("chunk_id")
+            chunk_text = chunk.get("text")
+
+            if (
+                not isinstance(source, str)
+                or not source.strip()
+                or not isinstance(chunk_id, str)
+                or not chunk_id.strip()
+                or not isinstance(chunk_text, str)
+                or not chunk_text.strip()
+            ):
+                continue
+
+            key = (source.strip(), chunk_id.strip())
+            if key in seen:
+                continue
+
+            seen.add(key)
+            evidence.append({
+                "source": key[0],
+                "chunk_id": key[1],
+                "similarity": chunk.get("similarity"),
+                "text": chunk_text,
+            })
+
+    ticket_context = {
+        "ticket_id": ticket.get("ticket_id"),
+        "subject": ticket.get("subject"),
+        "body": ticket.get("body"),
+        "order_id": ticket.get("order_id"),
+    }
+
+    return (
+        "You are performing a citation audit for a customer-support draft.\n"
+        "Return only a revised customer-facing reply. Do not return analysis.\n\n"
+        "TICKET:\n"
+        + json.dumps(ticket_context, indent=2, ensure_ascii=False)
+        + "\n\nCURRENT DRAFT:\n"
+        + (draft_reply or "")
+        + "\n\nRETRIEVED POLICY EVIDENCE:\n"
+        + json.dumps(evidence, indent=2, ensure_ascii=False)
+        + "\n\nSTRICT RULES:\n"
+        "- Use only the policy text shown above for policy statements.\n"
+        "- Add an inline citation immediately after each policy claim that is "
+        "directly supported by a retrieved chunk.\n"
+        "- The citation must use the exact source filename and chunk ID, "
+        "formatted as (source_filename#chunk-001).\n"
+        "- Never invent, alter, or guess a source filename or chunk ID.\n"
+        "- Do not cite a chunk unless its text directly supports the adjacent claim.\n"
+        "- Do not turn a similarity score or retrieval result into a policy fact.\n"
+        "- Preserve factual limitations in the current draft, especially that "
+        "TicketPilot cannot inspect payment transactions.\n"
+        "- Do not promise a refund, payment reversal, delivery date, or outcome.\n"
+        "- If none of the retrieved chunks supports a policy statement needed "
+        "to answer the ticket, state plainly that the policy cannot be confirmed "
+        "from the available documents.\n"
+        "- Do not add a generic list of all retrieved chunks as a source footer.\n"
+        "- Do not claim that a real human was contacted or notified.\n"
+    )
+
+
+def repair_missing_policy_citations(
+    ticket: dict[str, Any],
+    draft_reply: str,
+    policy_retrievals: list[dict[str, Any]],
+    client: genai.Client,
+    request_fn: Any = None,
+) -> tuple[str, bool]:
+    """Ask Gemini to add only evidence-supported inline citations.
+
+    A repaired reply is accepted only if it includes an exact chunk ID that
+    belongs to a successful retrieval for this ticket. If repair fails, the
+    caller receives a conservative policy-decline reply instead.
+    """
+    available_citations = collect_policy_citations(policy_retrievals)
+    has_text_evidence = any(
+        isinstance(chunk, dict)
+        and isinstance(chunk.get("text"), str)
+        and chunk["text"].strip()
+        for retrieval in policy_retrievals
+        if isinstance(retrieval, dict) and retrieval.get("found")
+        for chunk in retrieval.get("retrieved_chunks", [])
+    )
+
+    if not available_citations or not has_text_evidence:
+        return build_safe_policy_decline_reply(ticket), False
+
+    try:
+        repair_message = build_policy_citation_repair_message(
+            ticket,
+            draft_reply,
+            policy_retrievals,
+        )
+        response = send_generation_request(
+            client,
+            request_fn,
+            model=MODEL_NAME,
+            contents=[
+                types.Content(
+                    role="user",
+                    parts=[types.Part.from_text(text=repair_message)],
+                )
+            ],
+            config=build_generation_config(disable_tools=True),
+        )
+
+        repaired_reply = (response.text or "").strip()
+        verified_citations = extract_cited_policy_citations(
+            repaired_reply,
+            policy_retrievals,
+        )
+
+        if verified_citations:
+            print(
+                "[POLICY CITATION REPAIR] Accepted",
+                len(verified_citations),
+                "retrieved citation(s).",
+            )
+            return repaired_reply, True
+
+        print(
+            "[POLICY CITATION REPAIR] No exact retrieved chunk citation "
+            "was produced. Using a safe policy decline."
+        )
+        return build_safe_policy_decline_reply(ticket), False
+
+    except Exception as error:
+        # A citation-repair failure must not turn a policy-required request
+        # into an application crash or leave unsupported policy claims intact.
+        print(
+            "[POLICY CITATION REPAIR] Failed:",
+            type(error).__name__,
+        )
+        return build_safe_policy_decline_reply(ticket), False
 
 
 def add_policy_sources_to_reply(
@@ -1350,6 +1558,27 @@ def is_duplicate_payment_complaint(ticket: dict[str, Any]) -> bool:
     return any(
         re.search(pattern, text, flags=re.IGNORECASE)
         for pattern in DUPLICATE_PAYMENT_PATTERNS
+    )
+
+
+PAYMENT_TRANSACTION_PATTERNS = (
+    r"\bpayment\s+(?:transaction\s+)?disput(?:e|ed|es)\b",
+    r"\b(?:incorrect|wrong|unexpected)\s+(?:payment\s+)?amount\s+charged\b",
+    r"\bamount\s+(?:was\s+)?charged\s+(?:incorrectly|wrong)\b",
+    r"\bfailed\s+payments?\b",
+    r"\bunauthori[sz]ed\s+(?:charge|payment|transaction)\b",
+)
+
+
+def is_payment_transaction_issue(ticket: dict[str, Any]) -> bool:
+    """Return True for payment disputes that available tools cannot inspect."""
+    if is_duplicate_payment_complaint(ticket):
+        return True
+
+    text = f"{ticket.get('subject', '')} {ticket.get('body', '')}"
+    return any(
+        re.search(pattern, text, flags=re.IGNORECASE)
+        for pattern in PAYMENT_TRANSACTION_PATTERNS
     )
 
 
@@ -1822,6 +2051,61 @@ def run_ticket(
     final_reply = guard_unverified_technical_reply(
         final_reply, ticket, category_result
     )
+    final_reply = strip_generated_policy_sources_footer(final_reply)
+
+    successful_policy_retrievals = [
+        item for item in policy_retrievals if item.get("found")
+    ]
+    policy_retrieval_errors = [
+        item for item in policy_retrievals if item.get("error")
+    ]
+
+    policy_citations = extract_cited_policy_citations(
+        final_reply,
+        policy_retrievals,
+    )
+
+    # If retrieval found evidence but Gemini omitted its exact inline citation,
+    # make one constrained repair request. The repair is accepted only when it
+    # cites an exact source/chunk pair returned by this ticket's retrieval.
+    if (
+        policy_required
+        and successful_policy_retrievals
+        and not policy_citations
+        and not is_explicit_policy_decline(final_reply)
+    ):
+        print(
+            "[POLICY CITATION REPAIR] Retrieved evidence exists, "
+            "but the draft contains no verified inline citation."
+        )
+        final_reply, _repair_succeeded = repair_missing_policy_citations(
+            ticket,
+            final_reply,
+            policy_retrievals,
+            client,
+            request_fn=request_fn,
+        )
+        final_reply = strip_generated_policy_sources_footer(final_reply)
+        policy_citations = extract_cited_policy_citations(
+            final_reply,
+            policy_retrievals,
+        )
+
+    # If policy retrieval found no usable evidence, never keep an affirmative
+    # policy claim. Replace it with a transparent decline instead.
+    if (
+        policy_required
+        and not successful_policy_retrievals
+        and not is_explicit_policy_decline(final_reply)
+    ):
+        print(
+            "[POLICY GUARD] No successful policy evidence was available. "
+            "Replacing the draft with a safe policy decline."
+        )
+        final_reply = build_safe_policy_decline_reply(ticket)
+
+    # The escalation tool only records a simulated local review event. Apply
+    # its disclosure after citation repair so the disclosure is not lost.
     final_reply = enforce_simulated_escalation_disclosure(
         final_reply, human_escalations
     )
@@ -1830,20 +2114,17 @@ def run_ticket(
         final_reply,
         policy_retrievals,
     )
-    successful_policy_retrievals = [
-        item for item in policy_retrievals if item.get("found")
-    ]
-    policy_retrieval_errors = [
-        item for item in policy_retrievals if item.get("error")
-    ]
+
+    # A policy-required response passes only when it either cites a verified
+    # retrieved chunk, or explicitly declines to confirm unsupported policy.
+    # In particular, an empty retrieval is not itself a successful validation.
     citation_validation_passed = (
         not policy_required
         or (
             policy_search_attempted
             and not policy_retrieval_errors
             and (
-                not successful_policy_retrievals
-                or bool(policy_citations)
+                bool(policy_citations)
                 or is_explicit_policy_decline(final_reply)
             )
         )

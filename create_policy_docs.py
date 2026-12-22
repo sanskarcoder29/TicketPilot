@@ -1,3 +1,8 @@
+"""Create TicketPilot's fictional policy knowledge base.
+
+These documents are synthetic examples for the TicketPilot learning project.
+They are not real SkillMe or real-company policies.
+"""
 
 from pathlib import Path
 
@@ -72,6 +77,16 @@ particular day unless verified information is available.
 
 7. If the order record does not contain an estimated delivery
 date, explain that the available system cannot confirm one.
+
+8. A package or product reported as damaged during shipping,
+transit, or delivery must initially be handled as a shipping
+and delivery issue. Ask the customer for the order ID and a
+clear description of the damage. If the support channel permits,
+the customer may provide photographs of the outer package and
+the damaged item. This demonstration policy does not define a
+replacement, refund, compensation, collection, or pickup process
+for damaged deliveries. Do not promise any of these outcomes;
+explain that the available shipping policy cannot confirm them.
 """,
 
     "returns_policy.txt": """
@@ -190,19 +205,17 @@ or assign a real employee.
 8. The customer-facing reply must never claim that a real
 human has been contacted or that an external support case
 has been opened.
-"""
+""",
 }
 
 
 def main() -> None:
+    """Write all five policy files to policy_docs/."""
     POLICY_DIR.mkdir(parents=True, exist_ok=True)
 
     for filename, content in POLICY_DOCUMENTS.items():
         file_path = POLICY_DIR / filename
-        file_path.write_text(
-            content.strip() + "\n",
-            encoding="utf-8"
-        )
+        file_path.write_text(content.strip() + "\n", encoding="utf-8")
         print(f"[CREATED] {filename}")
 
     print("\nPolicy knowledge base created successfully.")

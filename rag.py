@@ -22,6 +22,7 @@ import hashlib
 import json
 import math
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -60,6 +61,13 @@ CACHE_SCHEMA_VERSION = 1
 
 # Small batches reduce request size and are sufficient for this project.
 MAX_EMBEDDING_BATCH_SIZE = 32
+
+# Explicit topic routing is used only for clear domain signals.
+# It changes ranking order, never the MIN_SIMILARITY eligibility threshold.
+SHIPPING_POLICY_SOURCE = "shipping_policy.txt"
+RETURNS_POLICY_SOURCE = "returns_policy.txt"
+BILLING_POLICY_SOURCE = "billing_policy.txt"
+REFUND_POLICY_SOURCE = "refund_policy.txt"
 
 # ============================================================
 # 2. GEMINI CLIENT
@@ -484,20 +492,94 @@ def cosine_similarity(
 # 10. RELEVANCE FILTER
 # ============================================================
 
+def infer_preferred_policy_sources(query: str) -> list[str]:
+    """Infer a narrow policy-source preference from explicit query wording.
+
+    This is a ranking hint, not a policy decision. Semantic similarity and
+    the existing MIN_SIMILARITY threshold remain mandatory. Ambiguous queries
+    return no preference and retain pure cosine-similarity ranking.
+    """
+    if not isinstance(query, str) or not query.strip():
+        return []
+
+    normalized = re.sub(r"\s+", " ", query.lower()).strip()
+
+    # Damage during shipping/delivery belongs to the shipping workflow.
+    damage_terms = r"\b(damag(?:e|ed|ing)|broken|cracked|shattered)\b"
+    transit_terms = (
+        r"\b(package|parcel|shipment|shipping|delivery|delivered|"
+        r"transit|courier|arrival|arrived|received)\b"
+    )
+    if re.search(damage_terms, normalized) and re.search(transit_terms, normalized):
+        return [SHIPPING_POLICY_SOURCE]
+
+    # Explicit billing/payment disputes take precedence over merchandise refunds.
+    billing_patterns = (
+        r"\bduplicate charge\b",
+        r"\bcharged twice\b",
+        r"\bpayment dispute\b",
+        r"\bunauthorized (?:charge|transaction|payment)\b",
+        r"\bpayment transaction\b",
+        r"\bbilling policy\b",
+    )
+    if any(re.search(pattern, normalized) for pattern in billing_patterns):
+        return [BILLING_POLICY_SOURCE]
+
+    # Prefer returns only when the customer is explicitly asking to return/send back.
+    returns_patterns = (
+        r"\breturn policy\b",
+        r"\breturn request\b",
+        r"\bproduct return\b",
+        r"\breturn(?:ing)? (?:the |this |my )?(?:product|item|order)\b",
+        r"\bsend (?:the |this |my )?(?:product|item) back\b",
+        r"\breturn label\b",
+    )
+    if any(re.search(pattern, normalized) for pattern in returns_patterns):
+        return [RETURNS_POLICY_SOURCE]
+
+    refund_patterns = (
+        r"\brefund policy\b",
+        r"\brefund request\b",
+        r"\brefund eligibility\b",
+        r"\bmoney back\b",
+        r"\brefund timeline\b",
+    )
+    if any(re.search(pattern, normalized) for pattern in refund_patterns):
+        return [REFUND_POLICY_SOURCE]
+
+    shipping_patterns = (
+        r"\bshipping policy\b",
+        r"\bdelivery policy\b",
+        r"\btracking (?:number|information|status|update)\b",
+        r"\b(delayed|late) (?:shipment|delivery|package|parcel)\b",
+        r"\bshipment status\b",
+        r"\bundelivered parcel\b",
+    )
+    if any(re.search(pattern, normalized) for pattern in shipping_patterns):
+        return [SHIPPING_POLICY_SOURCE]
+
+    return []
+
+
 def select_relevant_chunks(
     scored_chunks: list[dict[str, Any]],
     top_k: int,
+    preferred_sources: list[str] | None = None,
 ) -> list[dict[str, Any]]:
-    """
-    Sort chunks and retain only matches meeting MIN_SIMILARITY.
+    """Rank chunks, applying a small domain preference without bypassing relevance.
 
-    This function is separate so the threshold behaviour can be
-    tested locally without making an embedding API request.
+    The returned ``similarity`` field remains the original cosine similarity.
+    A source preference only affects ordering among chunks that already meet
+    MIN_SIMILARITY; it cannot make an otherwise irrelevant chunk eligible.
     """
+    preferred = set(preferred_sources or [])
 
     ranked = sorted(
         scored_chunks,
-        key=lambda item: item["similarity"],
+        key=lambda item: (
+            item.get("source") in preferred,
+            item["similarity"],
+        ),
         reverse=True,
     )
 
@@ -587,9 +669,11 @@ def search_policy_docs(
         else None
     )
 
+    preferred_sources = infer_preferred_policy_sources(query)
     relevant_chunks = select_relevant_chunks(
         scored_chunks,
         top_k,
+        preferred_sources=preferred_sources,
     )
 
     if not relevant_chunks:
@@ -753,6 +837,49 @@ def run_local_tests() -> int:
         "Observed supported score 0.7262 is accepted",
         len(accepted) == 1
         and accepted[0]["source"] == "refund_policy.txt",
+    )
+
+    check(
+        "Damaged package during shipping prefers shipping policy",
+        infer_preferred_policy_sources(
+            "My package arrived damaged during shipping and delivery."
+        ) == [SHIPPING_POLICY_SOURCE],
+    )
+
+    check(
+        "Explicit product return prefers returns policy",
+        infer_preferred_policy_sources(
+            "I want to submit a product return request."
+        ) == [RETURNS_POLICY_SOURCE],
+    )
+
+    preferred_ranked = select_relevant_chunks(
+        [
+            {"source": RETURNS_POLICY_SOURCE, "similarity": 0.70},
+            {"source": SHIPPING_POLICY_SOURCE, "similarity": 0.65},
+        ],
+        top_k=2,
+        preferred_sources=[SHIPPING_POLICY_SOURCE],
+    )
+    check(
+        "Preferred policy source ranks first while preserving raw similarity",
+        len(preferred_ranked) == 2
+        and preferred_ranked[0]["source"] == SHIPPING_POLICY_SOURCE
+        and preferred_ranked[0]["similarity"] == 0.65,
+    )
+
+    check(
+        "Source preference cannot bypass the relevance threshold",
+        select_relevant_chunks(
+            [{"source": SHIPPING_POLICY_SOURCE, "similarity": 0.59}],
+            top_k=3,
+            preferred_sources=[SHIPPING_POLICY_SOURCE],
+        ) == [],
+    )
+
+    check(
+        "Ambiguous query keeps semantic-only ranking",
+        infer_preferred_policy_sources("Please help me with my order.") == [],
     )
 
     check(

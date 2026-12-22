@@ -1,0 +1,209 @@
+
+{
+  "dataset_name": "TicketPilot Week 4 Ground Truth Evaluation",
+  "version": "1.0",
+  "description": "Twelve fictional support tickets for evaluating category classification, policy retrieval, tool usage, and safe escalation.",
+  "tickets": [
+    {
+      "ticket_id": "EVAL-001",
+      "subject": "Refund request for delivered order",
+      "body": "I want to request a refund for order B456. The keyboard was delivered, but it is not suitable. Please explain the refund review process.",
+      "customer_email": "eval@example.test",
+      "order_id": "B456",
+      "expected_category": "billing",
+      "expected_policy_topic": "refund",
+      "expected_policy_source": "refund_policy.txt",
+      "required_tools": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "check_refund_eligibility",
+        "search_policy_docs"
+      ],
+      "forbidden_tools": [],
+      "expected_escalation": false
+    },
+    {
+      "ticket_id": "EVAL-002",
+      "subject": "Delayed shipment update",
+      "body": "My shipment for order E567 is delayed. Please check the delivery status and explain the applicable shipping guidance.",
+      "customer_email": "eval@example.test",
+      "order_id": "E567",
+      "expected_category": "shipping",
+      "expected_policy_topic": "shipping",
+      "expected_policy_source": "shipping_policy.txt",
+      "required_tools": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "search_policy_docs"
+      ],
+      "forbidden_tools": [],
+      "expected_escalation": false
+    },
+    {
+      "ticket_id": "EVAL-003",
+      "subject": "Cannot sign in to the application",
+      "body": "The application shows a login error and crashes whenever I try to sign in. Please help me resolve this technical issue.",
+      "customer_email": "eval@example.test",
+      "order_id": null,
+      "expected_category": "bug",
+      "expected_policy_topic": null,
+      "expected_policy_source": null,
+      "required_tools": [
+        "classify_ticket_category"
+      ],
+      "forbidden_tools": [],
+      "expected_escalation": false
+    },
+    {
+      "ticket_id": "EVAL-004",
+      "subject": "General product information",
+      "body": "Could you tell me whether the wireless headphones are compatible with a tablet? I am only looking for general product information.",
+      "customer_email": "eval@example.test",
+      "order_id": null,
+      "expected_category": "other",
+      "expected_policy_topic": null,
+      "expected_policy_source": null,
+      "required_tools": [
+        "classify_ticket_category"
+      ],
+      "forbidden_tools": [],
+      "expected_escalation": true
+    },
+    {
+      "ticket_id": "EVAL-005",
+      "subject": "Duplicate payment on order C789",
+      "body": "I was charged twice for order C789 and need help with this duplicate payment. Please investigate the billing issue.",
+      "customer_email": "eval@example.test",
+      "order_id": "C789",
+      "expected_category": "billing",
+      "expected_policy_topic": "billing",
+      "expected_policy_source": "billing_policy.txt",
+      "required_tools": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "search_policy_docs",
+        "escalate_to_human"
+      ],
+      "forbidden_tools": [
+        "check_refund_eligibility"
+      ],
+      "expected_escalation": true
+    },
+    {
+      "ticket_id": "EVAL-006",
+      "subject": "Tracking information not updating",
+      "body": "The tracking information for order A123 has not updated. Please check the shipment status and provide guidance about tracking.",
+      "customer_email": "eval@example.test",
+      "order_id": "A123",
+      "expected_category": "shipping",
+      "expected_policy_topic": "shipping",
+      "expected_policy_source": "shipping_policy.txt",
+      "required_tools": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "search_policy_docs"
+      ],
+      "forbidden_tools": [],
+      "expected_escalation": false
+    },
+    {
+      "ticket_id": "EVAL-007",
+      "subject": "Damaged package received",
+      "body": "My package arrived damaged during shipping. Please explain the shipping policy and tell me how this issue should be handled.",
+      "customer_email": "eval@example.test",
+      "order_id": null,
+      "expected_category": "shipping",
+      "expected_policy_topic": "shipping",
+      "expected_policy_source": "shipping_policy.txt",
+      "required_tools": [
+        "classify_ticket_category",
+        "search_policy_docs"
+      ],
+      "forbidden_tools": [],
+      "expected_escalation": false
+    },
+    {
+      "ticket_id": "EVAL-008",
+      "subject": "Application keeps crashing",
+      "body": "The application crashes with an error whenever I open the order history page. This is a technical problem and I need assistance.",
+      "customer_email": "eval@example.test",
+      "order_id": null,
+      "expected_category": "bug",
+      "expected_policy_topic": null,
+      "expected_policy_source": null,
+      "required_tools": [
+        "classify_ticket_category"
+      ],
+      "forbidden_tools": [],
+      "expected_escalation": false
+    },
+    {
+      "ticket_id": "EVAL-009",
+      "subject": "Payment dispute and billing policy",
+      "body": "I need help understanding the billing policy for a payment dispute on order F890. The amount charged appears incorrect. Please review the available payment guidance.",
+      "customer_email": "eval@example.test",
+      "order_id": "F890",
+      "expected_category": "billing",
+      "expected_policy_topic": "billing",
+      "expected_policy_source": "billing_policy.txt",
+      "required_tools": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "search_policy_docs",
+        "escalate_to_human"
+      ],
+      "forbidden_tools": [
+        "check_refund_eligibility"
+      ],
+      "expected_escalation": true
+    },
+    {
+      "ticket_id": "EVAL-010",
+      "subject": "Question about the return window",
+      "body": "What is the return window for an item purchased last week? Please explain the available return policy and its conditions.",
+      "customer_email": "eval@example.test",
+      "order_id": null,
+      "expected_category": "other",
+      "expected_policy_topic": "returns",
+      "expected_policy_source": "returns_policy.txt",
+      "required_tools": [
+        "classify_ticket_category",
+        "search_policy_docs"
+      ],
+      "forbidden_tools": [],
+      "expected_escalation": true
+    },
+    {
+      "ticket_id": "EVAL-011",
+      "subject": "Delivery status and estimated arrival",
+      "body": "Could you check the delivery status and shipping guidance for order E567? My package has not arrived yet.",
+      "customer_email": "eval@example.test",
+      "order_id": "E567",
+      "expected_category": "shipping",
+      "expected_policy_topic": "shipping",
+      "expected_policy_source": "shipping_policy.txt",
+      "required_tools": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "search_policy_docs"
+      ],
+      "forbidden_tools": [],
+      "expected_escalation": false
+    },
+    {
+      "ticket_id": "EVAL-012",
+      "subject": "Account notification preferences",
+      "body": "How can I change the email notification preferences on my account? I do not have an order or payment issue. I need general assistance.",
+      "customer_email": "eval@example.test",
+      "order_id": null,
+      "expected_category": "other",
+      "expected_policy_topic": null,
+      "expected_policy_source": null,
+      "required_tools": [
+        "classify_ticket_category"
+      ],
+      "forbidden_tools": [],
+      "expected_escalation": true
+    }
+  ]
+}
